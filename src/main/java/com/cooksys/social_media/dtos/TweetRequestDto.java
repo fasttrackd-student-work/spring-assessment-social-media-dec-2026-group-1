@@ -11,6 +11,5 @@ public class TweetRequestDto {
     
     private String content;
 
-    // TODO(#6): Uncomment after CredentialsDto is implemented.
-    //private CredentialsDto credentials;
+    private CredentialsDto credentials;
 }
