@@ -54,6 +54,6 @@ public class User {
     @ManyToMany (mappedBy = "followers")
     private Set<User> following;
 
-//    @ManyToMany (mappedBy = "mentionedTweets")
+//    @ManyToMany (mappedBy = "mentionedUsers")
 //    private Set<Tweet> mentionedTweets;
     }
