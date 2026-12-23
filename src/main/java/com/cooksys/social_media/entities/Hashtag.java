@@ -1,6 +1,5 @@
 package com.cooksys.social_media.entities;
 
-//import com.cooksys.social_media.entities.Tweet;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -8,6 +7,7 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.sql.Timestamp;
+import java.util.Set;
 
 @Entity
 @NoArgsConstructor
@@ -29,6 +29,6 @@ public class Hashtag {
     @CreationTimestamp
     private Timestamp lastUsed;
 
-//    @ManyToMany(mappedBy = "hashtags")
-//    private Set<Tweet> tweets;
+    @ManyToMany(mappedBy = "hashtags")
+    private Set<Tweet> tweets;
 }
