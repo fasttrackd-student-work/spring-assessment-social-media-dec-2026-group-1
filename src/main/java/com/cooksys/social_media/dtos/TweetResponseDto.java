@@ -1,6 +1,6 @@
 package com.cooksys.social_media.dtos;
 
-import java.security.Timestamp;
+import java.sql.Timestamp;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,7 +13,7 @@ public class TweetResponseDto {
 
     private Long id;
 
-    // private UserResponseDto author;
+    private UserResponseDto author;
 
     private Timestamp posted;
 
