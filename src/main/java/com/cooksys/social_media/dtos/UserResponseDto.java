@@ -12,9 +12,8 @@ import lombok.Setter;
 public class UserResponseDto {
     
     private String username;
-
-    // TODO(#7): Uncomment this once ProfileDto is implemented.
-    // private ProfileDto profile;
+    
+    private ProfileDto profile;
 
     private Timestamp joined;
 }
