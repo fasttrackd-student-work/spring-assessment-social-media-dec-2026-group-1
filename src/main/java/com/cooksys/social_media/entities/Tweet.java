@@ -1,6 +1,5 @@
 package com.cooksys.social_media.entities;
 
-//import com.cooksys.social_media.entities.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,9 +20,9 @@ public class Tweet {
     @GeneratedValue
     private Long id;
 
-//    @ManyToOne
-//    @JoinColumn(name = "author")
-//    private User author;
+    @ManyToOne
+    @JoinColumn(name = "author")
+    private User author;
 
     @CreationTimestamp
     private Timestamp posted;
@@ -54,13 +53,13 @@ public class Tweet {
     private Set<Hashtag> hashtags;
 
     // From User class
-//    @ManyToMany
-//    @JoinTable(
-//            name = "user_mentions",
-//            joinColumns = @JoinColumn(name = "tweet_id"),
-//            inverseJoinColumns = @JoinColumn(name = "user_id"))
-//    private Set<User> mentionedUsers;
-//
-//    @ManyToMany(mappedBy = "likedTweets")
-//    private Set<User> likedByUsers;
+    @ManyToMany
+    @JoinTable(
+            name = "user_mentions",
+            joinColumns = @JoinColumn(name = "tweet_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id"))
+    private Set<User> mentionedUsers;
+
+    @ManyToMany(mappedBy = "likedTweets")
+    private Set<User> likedByUsers;
 }
