@@ -2,7 +2,6 @@ package com.cooksys.social_media.entities;
 
 import com.cooksys.social_media.embeddables.Credentials;
 import com.cooksys.social_media.embeddables.Profile;
-//import com.cooksys.social_media.entities.Tweet;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,6 +9,7 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.sql.Timestamp;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -34,15 +34,15 @@ public class User {
 
     private boolean deleted;
 
-//    @OneToMany(mappedBy = "author")
-//    private List<Tweet> tweets;
+    @OneToMany(mappedBy = "author")
+    private List<Tweet> tweets;
 
-//    @ManyToMany
-//    @JoinTable(
-//            name = "user_likes",
-//            joinColumns = @JoinColumn(name = "user_id"),
-//            inverseJoinColumns = @JoinColumn(name = "tweet_id"))
-//    private Set<Tweet> likedTweets;
+    @ManyToMany
+    @JoinTable(
+            name = "user_likes",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "tweet_id"))
+    private Set<Tweet> likedTweets;
 
     @ManyToMany
     @JoinTable(
@@ -54,6 +54,6 @@ public class User {
     @ManyToMany (mappedBy = "followers")
     private Set<User> following;
 
-//    @ManyToMany (mappedBy = "mentionedUsers")
-//    private Set<Tweet> mentionedTweets;
+    @ManyToMany (mappedBy = "mentionedUsers")
+    private Set<Tweet> mentionedTweets;
     }
