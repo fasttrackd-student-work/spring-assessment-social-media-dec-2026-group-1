@@ -1,7 +1,7 @@
 package com.cooksys.social_media.entities;
 
 import com.cooksys.social_media.embeddables.Credentials;
-//import com.cooksys.social_media.embeddables.Profile;
+import com.cooksys.social_media.embeddables.Profile;
 //import com.cooksys.social_media.entities.Tweet;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -26,8 +26,8 @@ public class User {
     @Embedded
     private Credentials credentials;
 
-//    @Embedded
-//    private Profile profile;
+    @Embedded
+    private Profile profile;
 
     @CreationTimestamp
     private Timestamp joined;
