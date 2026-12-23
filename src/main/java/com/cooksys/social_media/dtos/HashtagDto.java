@@ -1,8 +1,6 @@
 package com.cooksys.social_media.dtos;
 
-import java.security.Timestamp;
-
-import org.hibernate.annotations.CreationTimestamp;
+import java.sql.Timestamp;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,7 +13,6 @@ public class HashtagDto {
     
     private String label;
 
-    @CreationTimestamp
     private Timestamp firstUsed;
 
     private Timestamp lastUsed;
