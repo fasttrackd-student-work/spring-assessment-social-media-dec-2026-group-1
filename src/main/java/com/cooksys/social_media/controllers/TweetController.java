@@ -38,13 +38,13 @@ public class TweetController {
     }
 
     @DeleteMapping("/{id}")
-    public TweetResponseDto deleteTweet(@PathVariable Long id)
+    public TweetResponseDto deleteTweet(@RequestBody CredentialsDto credentialsDto, @PathVariable Long id)
     {
         return new TweetResponseDto();
     }
 
     @PostMapping("/{id}/like")
-    public void likeTweet(@PathVariable Long id)
+    public void likeTweet(@RequestBody CredentialsDto credentialsDto, @PathVariable Long id)
     {
 
     }
@@ -55,7 +55,7 @@ public class TweetController {
         return new  TweetResponseDto();
     }
     @PostMapping("/{id}/repost")
-    public TweetResponseDto repostTweet(@RequestBody TweetRequestDto tweetRequestDto, @PathVariable Long id)
+    public TweetResponseDto repostTweet(@RequestBody CredentialsDto credentialsDto, @PathVariable Long id)
     {
         return new TweetResponseDto();
     }
