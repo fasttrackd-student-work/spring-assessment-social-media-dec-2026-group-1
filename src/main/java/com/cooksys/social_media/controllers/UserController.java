@@ -6,11 +6,6 @@ import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
-
-import com.cooksys.social_media.entities.User;
-import com.cooksys.social_media.entities.Hashtag;
-import com.cooksys.social_media.entities.Tweet;
 
 import java.util.List;
 
@@ -20,9 +15,9 @@ import java.util.List;
 public class UserController {
 
     @GetMapping
-    public UserResponseDto getAllUsers()
+    public List<UserResponseDto> getAllUsers()
     {
-        return new UserResponseDto();
+        return null;
     }
 
     @PostMapping
