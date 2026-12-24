@@ -1,5 +1,6 @@
 package com.cooksys.social_media.controllers;
 
+import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.TweetResponseDto;
 import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
@@ -43,19 +44,19 @@ public class UserController {
     }
 
     @DeleteMapping("/@{username}")
-    public UserResponseDto deleteUser(@PathVariable String username)
+    public UserResponseDto deleteUser(@RequestBody CredentialsDto credentialsDto, @PathVariable String username)
     {
         return null;
     }
 
     @PostMapping("/@{username}/follow")
-    public void followUser(@PathVariable String username)
+    public void followUser(@RequestBody CredentialsDto credentialsDto, @PathVariable String username)
     {
 
     }
 
     @PostMapping("/@{username}/unfollow")
-    public void unfollowUser(@PathVariable String username)
+    public void unfollowUser(@RequestBody CredentialsDto credentialsDto, @PathVariable String username)
     {
 
     }
@@ -93,4 +94,3 @@ public class UserController {
     }
 
 }
-
