@@ -1,7 +1,15 @@
 package com.cooksys.social_media.services.impl;
 
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 
+import com.cooksys.social_media.exceptions.BadRequestException;
+import com.cooksys.social_media.dtos.UserRequestDto;
+import com.cooksys.social_media.dtos.UserResponseDto;
+import com.cooksys.social_media.entities.User;
+import com.cooksys.social_media.mappers.UserMapper;
+import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
 
 import lombok.RequiredArgsConstructor;
@@ -9,5 +17,30 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
+    
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+
+    @Override
+    public UserResponseDto createUser(UserRequestDto userRequestDto) {
+        validateUserRequest(userRequestDto);
+
+        String username = userRequestDto.getCredentials().getUsername();
+        Optional<User> existingUser = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
+        if( existingUser.isPresent() ) {
+            throw new BadRequestException("Username " + username + " already belongs to an active user.");
+        }
+
+        User newUser = userMapper.requestDtoToEntity(userRequestDto);
+
+        return userMapper.entityToResponseDto(userRepository.saveAndFlush(newUser));
+    }
+
+    private void validateUserRequest(UserRequestDto userRequestDto) {
+        if(userRequestDto.getCredentials() == null || userRequestDto.getCredentials().getUsername() == null || userRequestDto.getCredentials().getPassword() == null
+            || userRequestDto.getProfile() == null || userRequestDto.getProfile().getEmail() == null ) {
+                throw new BadRequestException("Invalid user request, all mandatory field required.");
+            }
+    }
 
 }
