@@ -26,12 +26,18 @@ public class UserServiceImpl implements UserService {
         validateUserRequest(userRequestDto);
 
         String username = userRequestDto.getCredentials().getUsername();
-        Optional<User> existingUser = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
-        if( existingUser.isPresent() ) {
-            throw new BadRequestException("Username " + username + " already belongs to an active user.");
+        Optional<User> existingUserOpt = userRepository.findByCredentialsUsername(username);
+        // if the username exists
+        if( existingUserOpt.isPresent() ) {
+            // ... but it's already active, throw error
+            if( existingUserOpt.get().isDeleted() == false ) {
+                throw new BadRequestException("Username " + username + " already belongs to an active user.");
+            }
         }
 
-        User newUser = userMapper.requestDtoToEntity(userRequestDto);
+        // either reactivating a previously deleted user or creating a new one
+        User newUser = existingUserOpt.isPresent() ? existingUserOpt.get() : userMapper.requestDtoToEntity(userRequestDto);
+        newUser.setDeleted(false);
 
         return userMapper.entityToResponseDto(userRepository.saveAndFlush(newUser));
     }
