@@ -4,6 +4,8 @@ import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.TweetResponseDto;
 import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
+import com.cooksys.social_media.services.UserService;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,10 +16,12 @@ import java.util.List;
 @RequestMapping("/users")
 public class UserController {
 
+    private final UserService userService;
+
     @GetMapping
     public List<UserResponseDto> getAllUsers()
     {
-        return null;
+        return userService.getAllUsers();
     }
 
     @PostMapping
