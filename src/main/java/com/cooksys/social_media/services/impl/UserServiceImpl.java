@@ -28,6 +28,7 @@ public class UserServiceImpl implements UserService {
         return userMapper.entitiesToDtos(userRepository.findAllByDeletedFalse());
     }
 
+    @Override
     public UserResponseDto createUser(UserRequestDto userRequestDto) {
         validateUserRequest(userRequestDto);
 
