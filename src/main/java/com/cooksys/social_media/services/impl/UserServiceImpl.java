@@ -52,7 +52,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponseDto updateUser(UserRequestDto userRequestDto, String username) {
+    public UserResponseDto updateProfile(UserRequestDto userRequestDto, String username) {
         validateUserRequest(userRequestDto, false);
 
         // TODO(#108): uncomment when 108 is merged

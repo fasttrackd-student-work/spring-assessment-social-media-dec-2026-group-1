@@ -7,6 +7,6 @@ public interface UserService {
 
     UserResponseDto createUser( UserRequestDto userRequestDto );
 
-    UserResponseDto updateUser( UserRequestDto userRequestDto, String username );
+    UserResponseDto updateProfile( UserRequestDto userRequestDto, String username );
 
 }
