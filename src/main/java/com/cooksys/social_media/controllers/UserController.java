@@ -43,9 +43,8 @@ public class UserController {
     }
 
     @DeleteMapping("/@{username}")
-    public UserResponseDto deleteUser(@RequestBody CredentialsDto credentialsDto, @PathVariable String username)
-    {
-        return null;
+    public UserResponseDto deleteUser(@RequestBody CredentialsDto credentialsDto, @PathVariable String username) {
+        return userService.deleteUser(username, credentialsDto);
     }
 
     @PostMapping("/@{username}/follow")

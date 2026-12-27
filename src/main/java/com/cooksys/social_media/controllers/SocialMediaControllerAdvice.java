@@ -2,9 +2,9 @@ package com.cooksys.social_media.controllers;
 
 import com.cooksys.social_media.dtos.ErrorDto;
 import com.cooksys.social_media.exceptions.BadRequestException;
+import com.cooksys.social_media.exceptions.NotAuthorizedException;
 import com.cooksys.social_media.exceptions.NotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
-import org.hibernate.annotations.NotFound;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -30,6 +30,11 @@ public class SocialMediaControllerAdvice {
         return new ErrorDto(ex.getMessage());
     }
 
-
+    @ResponseBody
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    @ExceptionHandler(NotAuthorizedException.class)
+    public ErrorDto handleNotAuthorizedException(NotAuthorizedException ex, HttpServletRequest request) {
+        return new ErrorDto(ex.getMessage());
+    }
 
 }
