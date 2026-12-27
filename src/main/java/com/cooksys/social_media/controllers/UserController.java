@@ -27,7 +27,7 @@ public class UserController {
     @PostMapping
     public UserResponseDto createUser(@RequestBody UserRequestDto userRequestDto)
     {
-        return new UserResponseDto();
+        return userService.createUser(userRequestDto);
     }
 
     @GetMapping("/@{username}")
