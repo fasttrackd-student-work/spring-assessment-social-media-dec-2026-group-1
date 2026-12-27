@@ -5,9 +5,14 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 import com.cooksys.social_media.exceptions.BadRequestException;
+import com.cooksys.social_media.exceptions.NotAuthorizedException;
+import com.cooksys.social_media.exceptions.NotFoundException;
+import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.entities.User;
+import com.cooksys.social_media.mappers.CredentialsMapper;
+import com.cooksys.social_media.mappers.ProfileMapper;
 import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
@@ -20,6 +25,10 @@ public class UserServiceImpl implements UserService {
     
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+
+    private final ProfileMapper profileMapper;
+
+    private final CredentialsMapper credentialsMapper;
 
     @Override
     public UserResponseDto createUser(UserRequestDto userRequestDto) {
@@ -42,11 +51,35 @@ public class UserServiceImpl implements UserService {
         return userMapper.entityToResponseDto(userRepository.saveAndFlush(newUser));
     }
 
+    @Override
+    public UserResponseDto updateUser(UserRequestDto userRequestDto, String username) {
+        validateUserRequest(userRequestDto, false);
+
+        // TODO(#108): uncomment when 108 is merged
+        // User user = getUserEntity(username);
+        // CredentialsDto credentialsDto = credentialsMapper.entityToDto(user.getCredentials());
+        // validateCredentials(user, credentialsDto);
+        
+        // profileMapper.updateProfile(userRequestDto.getProfile(), user.getProfile());
+        // return userMapper.entityToResponseDto(userRepository.saveAndFlush(user));
+
+        // TODO(#108): delete when 108 is merged
+        return null;
+    }
+
     private void validateUserRequest(UserRequestDto userRequestDto) {
-        if(userRequestDto.getCredentials() == null || userRequestDto.getCredentials().getUsername() == null || userRequestDto.getCredentials().getPassword() == null
-            || userRequestDto.getProfile() == null || userRequestDto.getProfile().getEmail() == null ) {
-                throw new BadRequestException("Invalid user request, all mandatory field required.");
-            }
+        validateUserRequest(userRequestDto, true);
+    }
+
+    private void validateUserRequest(UserRequestDto userRequestDto, boolean requireEmail) {
+        if (userRequestDto == null
+                || userRequestDto.getCredentials() == null
+                || userRequestDto.getCredentials().getUsername() == null
+                || userRequestDto.getCredentials().getPassword() == null
+                || userRequestDto.getProfile() == null
+                || (requireEmail && userRequestDto.getProfile().getEmail() == null)) {
+            throw new BadRequestException("Invalid user request, all mandatory fields required.");
+        }
     }
 
 }
