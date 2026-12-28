@@ -10,4 +10,6 @@ public interface UserService {
     UserResponseDto createUser( UserRequestDto userRequestDto );
     UserResponseDto deleteUser(String username, CredentialsDto credentialsDto);
 
+    void followUser(CredentialsDto credentialsDto, String username);
+
 }
