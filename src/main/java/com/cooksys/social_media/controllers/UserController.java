@@ -70,7 +70,7 @@ public class UserController {
     @GetMapping("/@{username}/tweets")
     public List<TweetResponseDto> getUserTweets(@PathVariable String username)
     {
-        return null;
+        return userService.getUserTweets(username);
     }
 
     @GetMapping("/@{username}/mentions")

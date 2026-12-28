@@ -8,13 +8,16 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 
 import com.cooksys.social_media.dtos.CredentialsDto;
+import com.cooksys.social_media.dtos.TweetResponseDto;
 import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.exceptions.NotAuthorizedException;
 import com.cooksys.social_media.exceptions.NotFoundException;
+import com.cooksys.social_media.mappers.TweetMapper;
 import com.cooksys.social_media.mappers.UserMapper;
+import com.cooksys.social_media.repositories.TweetRepository;
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
 
@@ -26,6 +29,8 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final TweetRepository tweetRepository;
+    private final TweetMapper tweetMapper;
 
     @Override
     public List<UserResponseDto> getAllUsers() {
@@ -160,6 +165,13 @@ public class UserServiceImpl implements UserService {
         userRepository.saveAndFlush(userToDelete);
 
         return userMapper.entityToResponseDto(userToDelete);
+    }
+
+    @Override
+    public List<TweetResponseDto> getUserTweets(String username) {
+        User user = getUserEntity(username);
+        return tweetMapper
+                .entitiesToResponseDtos(tweetRepository.findAllByAuthorAndDeletedFalseOrderByPostedDesc(user));
     }
 
 }
