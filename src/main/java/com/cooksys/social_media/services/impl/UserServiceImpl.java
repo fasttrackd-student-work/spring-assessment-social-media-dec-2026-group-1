@@ -53,11 +53,14 @@ public class UserServiceImpl implements UserService {
 
         // check if follower is not following the user
         if (!follower.getFollowing().contains(userToUnfollow)) {
-           throw new BadRequestException("User is not following " + username);
+            throw new BadRequestException("User is not following " + username);
         }
 
         userToUnfollow.getFollowers().remove(follower); // remove followers to the following user
         userRepository.saveAndFlush(userToUnfollow);
+    }
+
+    @Override
     public void followUser(CredentialsDto credentialsDto, String username) {
         User follower = getAuthorizedUser(credentialsDto);
         User following = getUserEntity(username);
