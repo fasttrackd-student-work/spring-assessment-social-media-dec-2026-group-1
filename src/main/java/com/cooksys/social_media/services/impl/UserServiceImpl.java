@@ -47,6 +47,20 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void unfollowUser(CredentialsDto credentialsDto, String username) {
+        User follower = getAuthorizedUser(credentialsDto);
+        User userToUnfollow = getUserEntity(username);
+
+        // check if follower is not following the user
+        if (!follower.getFollowing().contains(userToUnfollow)) {
+            throw new BadRequestException("User is not following " + username);
+        }
+
+        userToUnfollow.getFollowers().remove(follower); // remove followers to the following user
+        userRepository.saveAndFlush(userToUnfollow);
+    }
+
+    @Override
     public void followUser(CredentialsDto credentialsDto, String username) {
         User follower = getAuthorizedUser(credentialsDto);
         User following = getUserEntity(username);
@@ -86,6 +100,7 @@ public class UserServiceImpl implements UserService {
 
         return existingUserOpt.get();
     }
+
 
     private User getUserEntity(String username) {
         return userRepository.findByCredentialsUsernameAndDeletedFalse(username)

@@ -9,6 +9,7 @@ public interface UserService {
     UserResponseDto getUserByUsername(String username);
     UserResponseDto createUser( UserRequestDto userRequestDto );
 
+    void unfollowUser(CredentialsDto credentialsDto, String username);
     void followUser(CredentialsDto credentialsDto, String username);
 
 }
