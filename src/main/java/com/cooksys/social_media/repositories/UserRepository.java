@@ -12,6 +12,7 @@ import com.cooksys.social_media.entities.User;
 public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findAllByDeletedFalse();
+    Optional<User> findByCredentialsUsernameAndDeletedFalse(String username);
     Optional<User> findByCredentialsUsername(String username);
 
 }
