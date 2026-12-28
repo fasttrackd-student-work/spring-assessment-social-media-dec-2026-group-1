@@ -2,9 +2,6 @@ package com.cooksys.social_media.services.impl;
 
 import java.util.Optional;
 
-import com.cooksys.social_media.dtos.CredentialsDto;
-import com.cooksys.social_media.exceptions.NotAuthorizedException;
-import com.cooksys.social_media.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 
 import com.cooksys.social_media.dtos.CredentialsDto;
