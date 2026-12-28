@@ -11,6 +11,7 @@ public interface UserService {
     List<UserResponseDto> getAllUsers();
     UserResponseDto getUserByUsername(String username);
     UserResponseDto createUser( UserRequestDto userRequestDto );
+    UserResponseDto deleteUser(String username, CredentialsDto credentialsDto);
 
     void unfollowUser(CredentialsDto credentialsDto, String username);
     void followUser(CredentialsDto credentialsDto, String username);
