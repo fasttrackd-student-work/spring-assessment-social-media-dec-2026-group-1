@@ -58,6 +58,17 @@ public class UserServiceImpl implements UserService {
 
         userToUnfollow.getFollowers().remove(follower); // remove followers to the following user
         userRepository.saveAndFlush(userToUnfollow);
+    public void followUser(CredentialsDto credentialsDto, String username) {
+        User follower = getAuthorizedUser(credentialsDto);
+        User following = getUserEntity(username);
+
+        // check if follower is already following the user
+        if (follower.getFollowing().contains(following)) {
+            throw new BadRequestException("User is already following " + username);
+        }
+
+        following.getFollowers().add(follower); // add followers to the following user
+        userRepository.saveAndFlush(following);
     }
 
     private void validateUserRequest(UserRequestDto userRequestDto) {
@@ -74,13 +85,13 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    private User getAuthorizedUser (CredentialsDto credentialsDto) {
+    private User getAuthorizedUser(CredentialsDto credentialsDto) {
         validateCredentials(credentialsDto);
-        Optional<User> existingUserOpt = userRepository.findByCredentialsUsername(credentialsDto.getUsername());
+        Optional<User> existingUserOpt = userRepository.findByCredentialsUsernameAndDeletedFalse(credentialsDto.getUsername());
 
         // check if credentials match the user
-        if (existingUserOpt.isEmpty() || existingUserOpt.get().isDeleted()
-                || !existingUserOpt.get().getCredentials().getPassword().equals(credentialsDto.getPassword())) {
+        if (existingUserOpt.isEmpty()
+        || !existingUserOpt.get().getCredentials().getPassword().equals(credentialsDto.getPassword())) {
             throw new NotAuthorizedException("Credentials does not match the user.");
         }
 
