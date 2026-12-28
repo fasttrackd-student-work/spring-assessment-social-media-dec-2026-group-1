@@ -1,16 +1,18 @@
 package com.cooksys.social_media.services.impl;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
-import com.cooksys.social_media.dtos.CredentialsDto;
-import com.cooksys.social_media.exceptions.NotAuthorizedException;
-import com.cooksys.social_media.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 
+import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.exceptions.BadRequestException;
+import com.cooksys.social_media.exceptions.NotAuthorizedException;
 import com.cooksys.social_media.exceptions.NotFoundException;
 import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.repositories.UserRepository;
@@ -72,6 +74,22 @@ public class UserServiceImpl implements UserService {
 
         following.getFollowers().add(follower); // add followers to the following user
         userRepository.saveAndFlush(following);
+    }
+
+    @Override
+    public List<UserResponseDto> getUserFollowers(String username) {
+        User user = getUserEntity(username);
+        return getActiveUserDtos(user.getFollowers());
+    }
+
+    private List<UserResponseDto> getActiveUserDtos(Set<User> users) {
+        List<UserResponseDto> activeUsers = new ArrayList<>();
+        for (User user : users) {
+            if (!user.isDeleted()) {
+                activeUsers.add(userMapper.entityToResponseDto(user));
+            }
+        }
+        return activeUsers;
     }
 
     private void validateUserRequest(UserRequestDto userRequestDto) {
