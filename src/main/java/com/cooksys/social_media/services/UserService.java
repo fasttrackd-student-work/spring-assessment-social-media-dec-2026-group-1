@@ -6,6 +6,7 @@ import com.cooksys.social_media.dtos.UserResponseDto;
 
 public interface UserService {
 
+    UserResponseDto getUserByUsername(String username);
     UserResponseDto createUser( UserRequestDto userRequestDto );
 
     void followUser(CredentialsDto credentialsDto, String username);
