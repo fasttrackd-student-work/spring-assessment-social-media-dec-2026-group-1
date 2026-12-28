@@ -10,6 +10,6 @@ import com.cooksys.social_media.entities.Hashtag;
 @Repository
 public interface HashtagRepository extends JpaRepository<Hashtag, Long> {
 
-    List<Hashtag> findAllByLabel(String label);
+    List<Hashtag> findAllByLabelIgnoreCase(String label);
 
 }

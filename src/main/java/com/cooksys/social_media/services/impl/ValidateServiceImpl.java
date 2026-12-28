@@ -14,7 +14,7 @@ public class ValidateServiceImpl implements ValidateService
 
     @Override
     public boolean tagExists(String label) {
-        return !hashtagRepository.findAllByLabel(label).isEmpty();
+        return !hashtagRepository.findAllByLabelIgnoreCase(label).isEmpty();
     }
 
 }
