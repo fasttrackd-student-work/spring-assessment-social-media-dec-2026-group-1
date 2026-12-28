@@ -33,7 +33,7 @@ public class UserController {
     @GetMapping("/@{username}")
     public UserResponseDto getUserByUsername(@PathVariable String username)
     {
-        return new UserResponseDto();
+        return userService.getUserByUsername(username);
     }
 
     @PatchMapping("/@{username}")
