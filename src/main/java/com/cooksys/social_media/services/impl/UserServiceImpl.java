@@ -1,17 +1,18 @@
 package com.cooksys.social_media.services.impl;
 
-import java.util.Optional;
+import java.util.List;
 
 import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.exceptions.NotAuthorizedException;
 import com.cooksys.social_media.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 
-import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
-import com.cooksys.social_media.entities.User;
+import java.util.Optional;
+
 import com.cooksys.social_media.exceptions.BadRequestException;
-import com.cooksys.social_media.exceptions.NotFoundException;
+import com.cooksys.social_media.dtos.UserRequestDto;
+import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
@@ -24,6 +25,11 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+
+    @Override
+    public List<UserResponseDto> getAllUsers() {
+        return userMapper.entitiesToDtos(userRepository.findAllByDeletedFalse());
+    }
 
     @Override
     public UserResponseDto createUser(UserRequestDto userRequestDto) {
