@@ -8,9 +8,14 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class ValidateServiceImpl implements ValidateService
-{
+public class ValidateServiceImpl implements ValidateService {
+
     private final UserRepository userRepository;
+
+    @Override
+    public boolean usernameExists(String username) {
+        return userRepository.findByCredentialsUsernameAndDeletedFalse(username).isPresent();
+    }
 
     @Override
     public boolean usernameAvailable(String username) {
