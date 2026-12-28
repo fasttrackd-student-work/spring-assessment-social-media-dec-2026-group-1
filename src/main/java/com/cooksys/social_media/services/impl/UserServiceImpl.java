@@ -49,7 +49,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void unfollowUser(CredentialsDto credentialsDto, String username) {
         User follower = getAuthorizedUser(credentialsDto);
-        User userToUnfollow = getActiveUser(username);
+        User userToUnfollow = getUserEntity(username);
 
         // check if follower is not following the user
         if (!follower.getFollowing().contains(userToUnfollow)) {
@@ -87,15 +87,7 @@ public class UserServiceImpl implements UserService {
         return existingUserOpt.get();
     }
 
-    private User getActiveUser (String username) {
-        Optional<User> existingUserOpt = userRepository.findByCredentialsUsername(username);
 
-        // check if active user to follow exists
-        if (existingUserOpt.isEmpty() || existingUserOpt.get().isDeleted()) {
-            throw new NotFoundException("User " + username + " not found.");
-        }
-
-        return existingUserOpt.get();
     private User getUserEntity(String username) {
         return userRepository.findByCredentialsUsernameAndDeletedFalse(username)
                 .orElseThrow(() -> new NotFoundException("No user found with username " + username));
