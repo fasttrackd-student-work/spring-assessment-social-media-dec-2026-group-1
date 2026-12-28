@@ -74,12 +74,12 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    private User getAuthorizedUser (CredentialsDto credentialsDto) {
+    private User getAuthorizedUser(CredentialsDto credentialsDto) {
         validateCredentials(credentialsDto);
-        Optional<User> existingUserOpt = userRepository.findByCredentialsUsername(credentialsDto.getUsername());
+        Optional<User> existingUserOpt = userRepository.findByCredentialsUsernameAndDeletedFalse(credentialsDto.getUsername());
 
         // check if credentials match the user
-        if (existingUserOpt.isEmpty() || existingUserOpt.get().isDeleted()
+        if (existingUserOpt.isEmpty()
         || !existingUserOpt.get().getCredentials().getPassword().equals(credentialsDto.getPassword())) {
             throw new NotAuthorizedException("Credentials does not match the user.");
         }
