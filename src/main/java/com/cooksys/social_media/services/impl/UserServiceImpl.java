@@ -2,6 +2,9 @@ package com.cooksys.social_media.services.impl;
 
 import java.util.List;
 
+import com.cooksys.social_media.dtos.CredentialsDto;
+import com.cooksys.social_media.exceptions.NotAuthorizedException;
+import com.cooksys.social_media.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 
 import com.cooksys.social_media.dtos.UserResponseDto;
@@ -51,12 +54,61 @@ public class UserServiceImpl implements UserService {
         return userMapper.entityToResponseDto(userRepository.saveAndFlush(newUser));
     }
 
+    @Override
+    public void unfollowUser(CredentialsDto credentialsDto, String username) {
+        User follower = getAuthorizedUser(credentialsDto);
+        User userToUnfollow = getUserEntity(username);
+
+        // check if follower is not following the user
+        if (!follower.getFollowing().contains(userToUnfollow)) {
+            throw new BadRequestException("User is not following " + username);
+        }
+
+        userToUnfollow.getFollowers().remove(follower); // remove followers to the following user
+        userRepository.saveAndFlush(userToUnfollow);
+    }
+
+    @Override
+    public void followUser(CredentialsDto credentialsDto, String username) {
+        User follower = getAuthorizedUser(credentialsDto);
+        User following = getUserEntity(username);
+
+        // check if follower is already following the user
+        if (follower.getFollowing().contains(following)) {
+            throw new BadRequestException("User is already following " + username);
+        }
+
+        following.getFollowers().add(follower); // add followers to the following user
+        userRepository.saveAndFlush(following);
+    }
+
     private void validateUserRequest(UserRequestDto userRequestDto) {
         if(userRequestDto.getCredentials() == null || userRequestDto.getCredentials().getUsername() == null || userRequestDto.getCredentials().getPassword() == null
             || userRequestDto.getProfile() == null || userRequestDto.getProfile().getEmail() == null ) {
                 throw new BadRequestException("Invalid user request, all mandatory field required.");
             }
     }
+
+    private void validateCredentials(CredentialsDto credentialsDto) {
+        // check if credentials are missing
+        if (credentialsDto == null || credentialsDto.getUsername() == null || credentialsDto.getPassword() == null) {
+            throw new BadRequestException("Invalid credentials, all mandatory field required.");
+        }
+    }
+
+    private User getAuthorizedUser(CredentialsDto credentialsDto) {
+        validateCredentials(credentialsDto);
+        Optional<User> existingUserOpt = userRepository.findByCredentialsUsernameAndDeletedFalse(credentialsDto.getUsername());
+
+        // check if credentials match the user
+        if (existingUserOpt.isEmpty()
+        || !existingUserOpt.get().getCredentials().getPassword().equals(credentialsDto.getPassword())) {
+            throw new NotAuthorizedException("Credentials does not match the user.");
+        }
+
+        return existingUserOpt.get();
+    }
+
 
     private User getUserEntity(String username) {
         return userRepository.findByCredentialsUsernameAndDeletedFalse(username)
