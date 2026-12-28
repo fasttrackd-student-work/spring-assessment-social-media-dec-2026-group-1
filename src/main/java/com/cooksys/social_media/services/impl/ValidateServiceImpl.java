@@ -24,4 +24,8 @@ public class ValidateServiceImpl implements ValidateService
         return userRepository.findByCredentialsUsernameAndDeletedFalse(username).isPresent();
     }
 
+    @Override
+    public boolean usernameAvailable(String username) {
+        return !userRepository.findByCredentialsUsernameAndDeletedFalse(username).isPresent();
+    }
 }

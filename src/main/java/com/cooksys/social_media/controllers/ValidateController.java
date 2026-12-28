@@ -28,6 +28,6 @@ public class ValidateController {
 
     @GetMapping("/username/available/@{username}")
     public boolean usernameAvailable(@PathVariable String username) {
-        return false;
+        return validateService.usernameAvailable(username);
     }
 }
