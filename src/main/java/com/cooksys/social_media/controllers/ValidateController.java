@@ -5,12 +5,16 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.cooksys.social_media.services.ValidateService;
+
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/validate")
 @RequiredArgsConstructor
 public class ValidateController {
+
+    private final ValidateService validateService;
 
     @GetMapping("/tag/exists/{label}")
     public boolean tagExists(@PathVariable String label) {
@@ -19,7 +23,7 @@ public class ValidateController {
 
     @GetMapping("/username/exists/@{username}")
     public boolean usernameExists(@PathVariable String username) {
-        return false;
+        return validateService.usernameExists(username);
     }
 
     @GetMapping("/username/available/@{username}")
