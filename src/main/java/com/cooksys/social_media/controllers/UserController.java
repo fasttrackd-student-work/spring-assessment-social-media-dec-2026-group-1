@@ -21,7 +21,7 @@ public class UserController {
     @GetMapping
     public List<UserResponseDto> getAllUsers()
     {
-        return null;
+        return userService.getAllUsers();
     }
 
     @PostMapping
@@ -56,7 +56,7 @@ public class UserController {
     @PostMapping("/@{username}/unfollow")
     public void unfollowUser(@RequestBody CredentialsDto credentialsDto, @PathVariable String username)
     {
-
+        userService.unfollowUser(credentialsDto, username);
     }
 
     @GetMapping("/@{username}/feed")

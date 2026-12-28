@@ -1,16 +1,18 @@
 package com.cooksys.social_media.services.impl;
 
-import java.util.Optional;
-
-import org.springframework.stereotype.Service;
+import java.util.List;
 
 import com.cooksys.social_media.dtos.CredentialsDto;
-import com.cooksys.social_media.dtos.UserRequestDto;
-import com.cooksys.social_media.dtos.UserResponseDto;
-import com.cooksys.social_media.entities.User;
-import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.exceptions.NotAuthorizedException;
 import com.cooksys.social_media.exceptions.NotFoundException;
+import org.springframework.stereotype.Service;
+
+import com.cooksys.social_media.dtos.UserResponseDto;
+import java.util.Optional;
+
+import com.cooksys.social_media.exceptions.BadRequestException;
+import com.cooksys.social_media.dtos.UserRequestDto;
+import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
@@ -23,6 +25,11 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+
+    @Override
+    public List<UserResponseDto> getAllUsers() {
+        return userMapper.entitiesToDtos(userRepository.findAllByDeletedFalse());
+    }
 
     @Override
     public UserResponseDto createUser(UserRequestDto userRequestDto) {
@@ -48,6 +55,20 @@ public class UserServiceImpl implements UserService {
         newUser.setDeleted(false);
 
         return userMapper.entityToResponseDto(userRepository.saveAndFlush(newUser));
+    }
+
+    @Override
+    public void unfollowUser(CredentialsDto credentialsDto, String username) {
+        User follower = getAuthorizedUser(credentialsDto);
+        User userToUnfollow = getUserEntity(username);
+
+        // check if follower is not following the user
+        if (!follower.getFollowing().contains(userToUnfollow)) {
+            throw new BadRequestException("User is not following " + username);
+        }
+
+        userToUnfollow.getFollowers().remove(follower); // remove followers to the following user
+        userRepository.saveAndFlush(userToUnfollow);
     }
 
     @Override
@@ -90,6 +111,7 @@ public class UserServiceImpl implements UserService {
 
         return existingUserOpt.get();
     }
+
 
     private User getUserEntity(String username) {
         return userRepository.findByCredentialsUsernameAndDeletedFalse(username)
