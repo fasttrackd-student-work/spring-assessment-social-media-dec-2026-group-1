@@ -27,6 +27,6 @@ public class HashtagController {
 
     @GetMapping("/{label}")
     public List<TweetResponseDto> getTweetsWithHashtag(@PathVariable String label) {
-        return null;
+        return hashtagService.getTweetsWithHashtag(label);
     }
 }
