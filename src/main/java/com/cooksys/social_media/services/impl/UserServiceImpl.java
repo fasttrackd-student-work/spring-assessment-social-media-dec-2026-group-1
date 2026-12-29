@@ -97,6 +97,12 @@ public class UserServiceImpl implements UserService {
         return getActiveUserDtos(user.getFollowers());
     }
 
+    @Override
+    public List<UserResponseDto> getUserFollowing(String username) {
+        User user = getUserEntity(username);
+        return getActiveUserDtos(user.getFollowing());
+    }
+
     private List<UserResponseDto> getActiveUserDtos(Set<User> users) {
         List<UserResponseDto> activeUsers = new ArrayList<>();
         for (User user : users) {
