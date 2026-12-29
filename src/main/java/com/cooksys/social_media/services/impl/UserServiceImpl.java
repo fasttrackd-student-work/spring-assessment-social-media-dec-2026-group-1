@@ -12,6 +12,7 @@ import com.cooksys.social_media.dtos.TweetResponseDto;
 import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.entities.User;
+import com.cooksys.social_media.mappers.ProfileMapper;
 import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.exceptions.NotAuthorizedException;
 import com.cooksys.social_media.exceptions.NotFoundException;
@@ -20,6 +21,7 @@ import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.repositories.TweetRepository;
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
+import com.cooksys.social_media.validators.CredentialsValidator;
 
 import lombok.RequiredArgsConstructor;
 
@@ -31,6 +33,10 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final TweetRepository tweetRepository;
     private final TweetMapper tweetMapper;
+
+    private final ProfileMapper profileMapper;
+
+    private final CredentialsValidator credentialsValidator;
 
     @Override
     public List<UserResponseDto> getAllUsers() {
@@ -61,6 +67,17 @@ public class UserServiceImpl implements UserService {
         newUser.setDeleted(false);
 
         return userMapper.entityToResponseDto(userRepository.saveAndFlush(newUser));
+    }
+
+    @Override
+    public UserResponseDto updateProfile(UserRequestDto userRequestDto, String username) {
+        validateUserRequest(userRequestDto, false);
+
+        User user = getUserEntity(username);
+        credentialsValidator.validateCredentials(user, userRequestDto.getCredentials());
+        
+        profileMapper.updateProfile(userRequestDto.getProfile(), user.getProfile());
+        return userMapper.entityToResponseDto(userRepository.saveAndFlush(user));
     }
 
     @Override
@@ -114,10 +131,18 @@ public class UserServiceImpl implements UserService {
     }
 
     private void validateUserRequest(UserRequestDto userRequestDto) {
-        if(userRequestDto.getCredentials() == null || userRequestDto.getCredentials().getUsername() == null || userRequestDto.getCredentials().getPassword() == null
-            || userRequestDto.getProfile() == null || userRequestDto.getProfile().getEmail() == null ) {
-                throw new BadRequestException("Invalid user request, all mandatory field required.");
-            }
+        validateUserRequest(userRequestDto, true);
+    }
+
+    private void validateUserRequest(UserRequestDto userRequestDto, boolean requireEmail) {
+        if (userRequestDto == null
+                || userRequestDto.getCredentials() == null
+                || userRequestDto.getCredentials().getUsername() == null
+                || userRequestDto.getCredentials().getPassword() == null
+                || userRequestDto.getProfile() == null
+                || (requireEmail && userRequestDto.getProfile().getEmail() == null)) {
+            throw new BadRequestException("Invalid user request, all mandatory fields required.");
+        }
     }
 
     private void validateCredentials(CredentialsDto credentialsDto) {

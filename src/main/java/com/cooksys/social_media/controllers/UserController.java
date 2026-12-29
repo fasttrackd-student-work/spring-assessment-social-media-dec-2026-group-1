@@ -39,7 +39,7 @@ public class UserController {
     @PatchMapping("/@{username}")
     public UserResponseDto updateProfile(@RequestBody UserRequestDto userRequestDto, @PathVariable String username)
     {
-        return null;
+        return userService.updateProfile(userRequestDto, username);
     }
 
     @DeleteMapping("/@{username}")
