@@ -181,4 +181,15 @@ public class UserServiceImpl implements UserService {
                 tweetRepository.findAllByMentionedUsersAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(user));
     }
 
+    @Override
+    public List<TweetResponseDto> getUserFeed(String username) {
+        User user = getUserEntity(username);
+
+        List<User> authors = new ArrayList<>(user.getFollowing());
+        authors.add(user);
+
+        return tweetMapper.entitiesToResponseDtos(
+                tweetRepository.findAllByAuthorInAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(authors));
+    }
+
 }
