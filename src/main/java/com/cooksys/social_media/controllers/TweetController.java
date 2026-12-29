@@ -1,23 +1,19 @@
 package com.cooksys.social_media.controllers;
 
 import com.cooksys.social_media.dtos.*;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
-import com.cooksys.social_media.entities.User;
-import com.cooksys.social_media.entities.Hashtag;
-import com.cooksys.social_media.entities.Tweet;
+import com.cooksys.social_media.services.TweetService;
 
 import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/tweets")
-
 public class TweetController {
 
+    private final TweetService tweetService;
 
     @GetMapping
     public List<TweetResponseDto> getAllTweets()
@@ -28,7 +24,7 @@ public class TweetController {
     @PostMapping
     public TweetResponseDto createTweet(@RequestBody TweetRequestDto tweetRequestDto)
     {
-        return new TweetResponseDto();
+        return tweetService.createTweet(tweetRequestDto);
     }
 
     @GetMapping("/{id}")
