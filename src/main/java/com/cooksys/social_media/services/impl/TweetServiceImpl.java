@@ -20,17 +20,10 @@ import com.cooksys.social_media.entities.Hashtag;
 import com.cooksys.social_media.repositories.HashtagRepository;
 import org.springframework.stereotype.Service;
 
-import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.TweetRequestDto;
 import com.cooksys.social_media.dtos.TweetResponseDto;
-import com.cooksys.social_media.entities.Tweet;
-import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.services.TweetService;
-import com.cooksys.social_media.validators.CredentialsValidator;
-import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.mappers.TweetMapper;
-import com.cooksys.social_media.repositories.TweetRepository;
-import com.cooksys.social_media.repositories.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -49,7 +42,6 @@ public class TweetServiceImpl implements TweetService {
 
     private final UserRepository userRepository;
 
-    private final CredentialsValidator credentialsValidator;
 
     @Override
     public void likeTweet(CredentialsDto credentialsDto, Long id) {
