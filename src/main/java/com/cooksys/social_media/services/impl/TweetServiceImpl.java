@@ -168,8 +168,13 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
-    public TweetResponseDto deleteTweet(Long id) {
+    public TweetResponseDto deleteTweet(CredentialsDto credentialsDto, Long id) {
         Tweet deletedTweet = getTweetEntity(id);
+        User tweetAuthor = deletedTweet.getAuthor();
+
+        // check if user is authorized to delete tweet
+        credentialsValidator.validateCredentials(tweetAuthor, credentialsDto);
+
         deletedTweet.setDeleted(true);
         tweetRepository.saveAndFlush(deletedTweet);
 
