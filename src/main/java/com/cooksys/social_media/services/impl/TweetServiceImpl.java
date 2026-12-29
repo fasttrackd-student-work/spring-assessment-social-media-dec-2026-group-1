@@ -129,4 +129,13 @@ public class TweetServiceImpl implements TweetService {
     public TweetResponseDto getTweetById(Long id) {
         return tweetMapper.entityToResponseDto(getTweetEntity(id));
     }
+
+    @Override
+    public TweetResponseDto deleteTweet(Long id) {
+        Tweet deletedTweet = getTweetEntity(id);
+        deletedTweet.setDeleted(true);
+        tweetRepository.saveAndFlush(deletedTweet);
+
+        return tweetMapper.entityToResponseDto(deletedTweet);
+    }
 }
