@@ -120,47 +120,6 @@ public class UserServiceImpl implements UserService {
         return getActiveUserDtos(user.getFollowing());
     }
 
-    @Override
-    public UserResponseDto getUserByUsername(String username) {
-        return userMapper.entityToResponseDto(getUserEntity(username));
-    }
-
-    @Override
-    public UserResponseDto deleteUser(String username, CredentialsDto credentialsDto) {
-        User userToDelete = getUserEntity(username);
-        credentialsValidator.validateCredentials(userToDelete, credentialsDto);
-
-        userToDelete.setDeleted(true);
-        userRepository.saveAndFlush(userToDelete);
-
-        return userMapper.entityToResponseDto(userToDelete);
-    }
-
-    @Override
-    public List<TweetResponseDto> getUserTweets(String username) {
-        User user = getUserEntity(username);
-        return tweetMapper
-                .entitiesToResponseDtos(tweetRepository.findAllByAuthorAndDeletedFalseOrderByPostedDesc(user));
-    }
-
-    @Override
-    public List<TweetResponseDto> getUserMentions(String username) {
-        User user = getUserEntity(username);
-        return tweetMapper.entitiesToResponseDtos(
-                tweetRepository.findAllByMentionedUsersAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(user));
-    }
-
-    @Override
-    public List<TweetResponseDto> getUserFeed(String username) {
-        User user = getUserEntity(username);
-
-        List<User> authors = new ArrayList<>(user.getFollowing());
-        authors.add(user);
-
-        return tweetMapper.entitiesToResponseDtos(
-                tweetRepository.findAllByAuthorInAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(authors));
-    }
-
     private List<UserResponseDto> getActiveUserDtos(Set<User> users) {
         List<UserResponseDto> activeUsers = new ArrayList<>();
         for (User user : users) {
@@ -201,6 +160,47 @@ public class UserServiceImpl implements UserService {
     private User getUserEntity(String username) {
         return userRepository.findByCredentialsUsernameAndDeletedFalse(username)
                 .orElseThrow(() -> new NotFoundException("No user found with username " + username));
+    }
+
+    @Override
+    public UserResponseDto getUserByUsername(String username) {
+        return userMapper.entityToResponseDto(getUserEntity(username));
+    }
+
+    @Override
+    public UserResponseDto deleteUser(String username, CredentialsDto credentialsDto) {
+        User userToDelete = getUserEntity(username);
+        credentialsValidator.validateCredentials(userToDelete, credentialsDto);
+
+        userToDelete.setDeleted(true);
+        userRepository.saveAndFlush(userToDelete);
+
+        return userMapper.entityToResponseDto(userToDelete);
+    }
+
+    @Override
+    public List<TweetResponseDto> getUserTweets(String username) {
+        User user = getUserEntity(username);
+        return tweetMapper
+                .entitiesToResponseDtos(tweetRepository.findAllByAuthorAndDeletedFalseOrderByPostedDesc(user));
+    }
+
+    @Override
+    public List<TweetResponseDto> getUserMentions(String username) {
+        User user = getUserEntity(username);
+        return tweetMapper.entitiesToResponseDtos(
+                tweetRepository.findAllByMentionedUsersAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(user));
+    }
+
+    @Override
+    public List<TweetResponseDto> getUserFeed(String username) {
+        User user = getUserEntity(username);
+
+        List<User> authors = new ArrayList<>(user.getFollowing());
+        authors.add(user);
+
+        return tweetMapper.entitiesToResponseDtos(
+                tweetRepository.findAllByAuthorInAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(authors));
     }
 
 }
