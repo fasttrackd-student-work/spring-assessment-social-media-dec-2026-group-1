@@ -14,4 +14,5 @@ public interface HashtagRepository extends JpaRepository<Hashtag, Long> {
     List<Hashtag> findAllByLabelIgnoreCase(String label);
 
     Optional<Hashtag> findByLabelIgnoreCase(String label);
+
 }

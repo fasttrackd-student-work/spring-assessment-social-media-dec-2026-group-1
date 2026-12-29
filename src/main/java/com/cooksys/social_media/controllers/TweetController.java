@@ -58,9 +58,9 @@ public class TweetController {
 
 
     @GetMapping("/{id}/tags")
-    public List<HashtagDto> getHashtags(@PathVariable Long id)
+    public List<HashtagDto> getTweetHashtags(@PathVariable Long id)
     {
-        return null;
+        return tweetService.getTweetHashtags(id);
 
     }
 

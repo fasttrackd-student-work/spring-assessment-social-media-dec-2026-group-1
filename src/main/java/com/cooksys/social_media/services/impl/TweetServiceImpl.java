@@ -2,14 +2,14 @@ package com.cooksys.social_media.services.impl;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.cooksys.social_media.dtos.HashtagDto;
 import com.cooksys.social_media.entities.Hashtag;
 import com.cooksys.social_media.exceptions.NotFoundException;
+import com.cooksys.social_media.mappers.HashtagMapper;
 import com.cooksys.social_media.repositories.HashtagRepository;
 import org.springframework.stereotype.Service;
 
@@ -43,6 +43,7 @@ public class TweetServiceImpl implements TweetService {
     private final UserRepository userRepository;
 
     private final HashtagRepository hashtagRepository;
+    private final HashtagMapper hashtagMapper;
 
     @Override
     public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto) {
@@ -175,4 +176,15 @@ public class TweetServiceImpl implements TweetService {
 
         return tweetMapper.entityToResponseDto(deletedTweet);
     }
+
+    @Override
+    public List<HashtagDto> getTweetHashtags(Long id)
+    {
+        Tweet tweet = getTweetEntity(id);
+        List<Hashtag> hashtags = new ArrayList<>(tweet.getHashtags());
+        return hashtagMapper.entitiesToDtos(hashtags);
+
+    }
+
+
 }
