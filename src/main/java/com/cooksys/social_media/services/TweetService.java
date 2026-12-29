@@ -1,10 +1,11 @@
 package com.cooksys.social_media.services;
 
+import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.TweetRequestDto;
 import com.cooksys.social_media.dtos.TweetResponseDto;
 
 public interface TweetService {
 
     TweetResponseDto createTweet(TweetRequestDto tweetRequestDto);
-
+    TweetResponseDto repostTweet(CredentialsDto credentialsDto, Long id);
 }

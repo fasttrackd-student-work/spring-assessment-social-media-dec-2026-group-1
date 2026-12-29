@@ -53,7 +53,7 @@ public class TweetController {
     @PostMapping("/{id}/repost")
     public TweetResponseDto repostTweet(@RequestBody CredentialsDto credentialsDto, @PathVariable Long id)
     {
-        return new TweetResponseDto();
+        return tweetService.repostTweet(credentialsDto, id);
     }
 
 
