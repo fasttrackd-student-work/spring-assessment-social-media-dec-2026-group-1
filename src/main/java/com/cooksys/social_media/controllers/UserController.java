@@ -21,7 +21,7 @@ public class UserController {
     @GetMapping
     public List<UserResponseDto> getAllUsers()
     {
-        return null;
+        return userService.getAllUsers();
     }
 
     @PostMapping
@@ -33,7 +33,7 @@ public class UserController {
     @GetMapping("/@{username}")
     public UserResponseDto getUserByUsername(@PathVariable String username)
     {
-        return new UserResponseDto();
+        return userService.getUserByUsername(username);
     }
 
     @PatchMapping("/@{username}")
@@ -43,21 +43,20 @@ public class UserController {
     }
 
     @DeleteMapping("/@{username}")
-    public UserResponseDto deleteUser(@RequestBody CredentialsDto credentialsDto, @PathVariable String username)
-    {
-        return null;
+    public UserResponseDto deleteUser(@RequestBody CredentialsDto credentialsDto, @PathVariable String username) {
+        return userService.deleteUser(username, credentialsDto);
     }
 
     @PostMapping("/@{username}/follow")
     public void followUser(@RequestBody CredentialsDto credentialsDto, @PathVariable String username)
     {
-
+        userService.followUser(credentialsDto, username);
     }
 
     @PostMapping("/@{username}/unfollow")
     public void unfollowUser(@RequestBody CredentialsDto credentialsDto, @PathVariable String username)
     {
-
+        userService.unfollowUser(credentialsDto, username);
     }
 
     @GetMapping("/@{username}/feed")
