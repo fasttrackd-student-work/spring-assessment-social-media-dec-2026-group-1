@@ -9,5 +9,6 @@ public interface TweetService {
 
     TweetResponseDto createTweet(TweetRequestDto tweetRequestDto);
     List<TweetResponseDto> getAllTweets();
+    TweetResponseDto getTweetById(Long id);
 
 }

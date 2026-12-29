@@ -39,7 +39,7 @@ public class UserController {
     @PatchMapping("/@{username}")
     public UserResponseDto updateProfile(@RequestBody UserRequestDto userRequestDto, @PathVariable String username)
     {
-        return null;
+        return userService.updateProfile(userRequestDto, username);
     }
 
     @DeleteMapping("/@{username}")
@@ -62,8 +62,7 @@ public class UserController {
     @GetMapping("/@{username}/feed")
     public List<TweetResponseDto> getUserFeed(@PathVariable String username)
     {
-        return null;
-
+        return userService.getUserFeed(username);
     }
 
 
@@ -76,7 +75,7 @@ public class UserController {
     @GetMapping("/@{username}/mentions")
     public List<TweetResponseDto> getUserMentions(@PathVariable String username)
     {
-        return null;
+        return userService.getUserMentions(username);
     }
 
     @GetMapping("/@{username}/followers")

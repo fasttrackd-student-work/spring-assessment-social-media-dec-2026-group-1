@@ -29,9 +29,9 @@ public class TweetController {
     }
 
     @GetMapping("/{id}")
-    public TweetResponseDto getTweet(@PathVariable Long id)
+    public TweetResponseDto getTweetById(@PathVariable Long id)
     {
-        return new TweetResponseDto();
+        return tweetService.getTweetById(id);
     }
 
     @DeleteMapping("/{id}")
