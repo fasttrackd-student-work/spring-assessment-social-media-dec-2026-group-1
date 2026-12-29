@@ -10,12 +10,9 @@ import com.cooksys.social_media.entities.Hashtag;
 import com.cooksys.social_media.entities.Tweet;
 import com.cooksys.social_media.entities.User;
 
-import java.util.Optional;
-
 @Repository
 public interface TweetRepository extends JpaRepository<Tweet, Long> {
 
-    Optional<Tweet> findByIdAndDeletedFalse(Long id);
     List<Tweet> findAllByHashtagsAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(Hashtag hashtag);
 
     List<Tweet> findAllByAuthorAndDeletedFalseOrderByPostedDesc(User author);

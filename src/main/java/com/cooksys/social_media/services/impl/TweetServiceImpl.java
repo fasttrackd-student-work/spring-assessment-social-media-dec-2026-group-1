@@ -17,7 +17,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.cooksys.social_media.entities.Hashtag;
-import com.cooksys.social_media.exceptions.NotFoundException;
 import com.cooksys.social_media.repositories.HashtagRepository;
 import org.springframework.stereotype.Service;
 
