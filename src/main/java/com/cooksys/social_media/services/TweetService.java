@@ -7,5 +7,8 @@ public interface TweetService {
 
     TweetResponseDto createTweet(TweetRequestDto tweetRequestDto);
     TweetResponseDto replyTweet(TweetRequestDto tweetRequestDto, Long id);
+    TweetResponseDto getTweetById(Long id);
+
+    TweetResponseDto deleteTweet(Long id);
 
 }
