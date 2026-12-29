@@ -62,8 +62,7 @@ public class UserController {
     @GetMapping("/@{username}/feed")
     public List<TweetResponseDto> getUserFeed(@PathVariable String username)
     {
-        return null;
-
+        return userService.getUserFeed(username);
     }
 
 
