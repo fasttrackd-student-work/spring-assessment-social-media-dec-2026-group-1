@@ -7,6 +7,7 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.sql.Timestamp;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -50,7 +51,7 @@ public class Tweet {
             name = "tweet_hashtags",
             joinColumns = @JoinColumn(name = "tweet_id"),
             inverseJoinColumns = @JoinColumn(name = "hashtag_id"))
-    private Set<Hashtag> hashtags;
+    private Set<Hashtag> hashtags = new HashSet<>();
 
     // From User class
     @ManyToMany
@@ -58,7 +59,7 @@ public class Tweet {
             name = "user_mentions",
             joinColumns = @JoinColumn(name = "tweet_id"),
             inverseJoinColumns = @JoinColumn(name = "user_id"))
-    private Set<User> mentionedUsers;
+    private Set<User> mentionedUsers = new HashSet<>();
 
     @ManyToMany(mappedBy = "likedTweets")
     private Set<User> likedByUsers;

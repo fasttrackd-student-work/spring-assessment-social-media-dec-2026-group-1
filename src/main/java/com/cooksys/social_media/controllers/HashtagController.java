@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.cooksys.social_media.dtos.HashtagDto;
 import com.cooksys.social_media.dtos.TweetResponseDto;
+import com.cooksys.social_media.services.HashtagService;
 
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,10 +17,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RequestMapping("/tags")
 public class HashtagController {
-    
+
+    private final HashtagService hashtagService;
+
     @GetMapping
     public List<HashtagDto> getHashtags() {
-        return null;
+        return hashtagService.getHashtags();
     }
 
     @GetMapping("/{label}")
