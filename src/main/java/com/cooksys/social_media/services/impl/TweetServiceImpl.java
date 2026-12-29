@@ -1,7 +1,15 @@
 package com.cooksys.social_media.services.impl;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import com.cooksys.social_media.entities.Hashtag;
+import com.cooksys.social_media.repositories.HashtagRepository;
 import org.springframework.stereotype.Service;
 
 import com.cooksys.social_media.dtos.CredentialsDto;
@@ -21,13 +29,19 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class TweetServiceImpl implements TweetService {
-    
+
+    // Used for parsing from regex package
+    private static final Pattern HASHTAG_PATTERN = Pattern.compile("#(\\w+)"); // looks for a hashtag symbol and captures what is after #
+    private static final Pattern MENTION_PATTERN = Pattern.compile("@(\\w+)"); // looks for a mention symbol and captures what is after @
+
     private final CredentialsValidator credentialsValidator;
 
     private final TweetMapper tweetMapper;
     private final TweetRepository tweetRepository;
 
     private final UserRepository userRepository;
+
+    private final HashtagRepository hashtagRepository;
 
     @Override
     public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto) {
@@ -38,8 +52,61 @@ public class TweetServiceImpl implements TweetService {
             .orElseThrow(() -> new BadRequestException("Active user with username " + credentialsDto.getUsername() + " doesn't exist."));
         credentialsValidator.validateCredentials(user, credentialsDto);
 
-        Tweet newTweet = tweetRepository.saveAndFlush(tweetMapper.requestDtoToEntity(tweetRequestDto));
-        return tweetMapper.entityToResponseDto(newTweet);
+        Tweet tweet = tweetMapper.requestDtoToEntity(tweetRequestDto);
+        tweet.setAuthor(user); // fills author column (foreign key to user_table)
+        parseMentionsAndHashtags(tweet);
+
+        Tweet savedTweet = tweetRepository.saveAndFlush(tweet);
+        return tweetMapper.entityToResponseDto(savedTweet);
+    }
+
+    // finds @usernames and #labels from tweet's content and saves them to tweet
+    private void parseMentionsAndHashtags(Tweet tweet) {
+        String content = tweet.getContent();
+        if (content == null) {
+            return;
+        }
+
+        Set<String> mentionSet = getMatches(MENTION_PATTERN, content);
+        Set<String> hashtagSet = getMatches(HASHTAG_PATTERN, content);
+        addMentions(tweet, mentionSet);
+        addHashtags(tweet, hashtagSet);
+    }
+
+    // uses Matcher to check if content matches the pattern
+    private Set<String> getMatches(Pattern pattern, String content) {
+        Set<String> matches = new HashSet<>();
+        Matcher matcher = pattern.matcher(content);
+        while (matcher.find()) {
+            matches.add(matcher.group(1)); // adds 1st capturing group to set
+        }
+        return matches;
+    }
+
+    private void addMentions(Tweet tweet, Set<String> usernames) {
+        for (String username : usernames) {
+            Optional<User> existingUserOpt = userRepository.findByCredentialsUsernameAndDeletedFalse(username);
+            if (existingUserOpt.isPresent()) {
+                tweet.getMentionedUsers().add(existingUserOpt.get());
+            }
+        }
+    }
+
+    private void addHashtags(Tweet tweet, Set<String> hashtags) {
+        for (String label : hashtags) {
+            Optional<Hashtag> existingHashtagOpt = hashtagRepository.findByLabelIgnoreCase(label);
+
+            Hashtag hashtag;
+            if (existingHashtagOpt.isPresent()) {
+                hashtag = existingHashtagOpt.get();
+                hashtag.setLastUsed(Timestamp.valueOf(LocalDateTime.now())); // updates lastUsed to current time
+            } else {
+                hashtag = new Hashtag();
+                hashtag.setLabel(label);
+            }
+
+            tweet.getHashtags().add(hashtagRepository.saveAndFlush(hashtag));
+        }
     }
 
     private void validateTweetRequest(TweetRequestDto tweetRequestDto) {
