@@ -3,6 +3,7 @@ package com.cooksys.social_media.services.impl;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -58,6 +59,11 @@ public class TweetServiceImpl implements TweetService {
 
         Tweet savedTweet = tweetRepository.saveAndFlush(tweet);
         return tweetMapper.entityToResponseDto(savedTweet);
+    }
+
+    public List<TweetResponseDto> getAllTweets()
+    {
+        return tweetMapper.entitiesToResponseDtos(tweetRepository.findAllByDeletedFalseOrderByPostedDesc());
     }
 
     // finds @usernames and #labels from tweet's content and saves them to tweet
