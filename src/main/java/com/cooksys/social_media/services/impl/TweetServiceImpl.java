@@ -9,6 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.cooksys.social_media.entities.Hashtag;
+import com.cooksys.social_media.exceptions.NotFoundException;
 import com.cooksys.social_media.repositories.HashtagRepository;
 import org.springframework.stereotype.Service;
 
@@ -57,6 +58,25 @@ public class TweetServiceImpl implements TweetService {
         parseMentionsAndHashtags(tweet);
 
         Tweet savedTweet = tweetRepository.saveAndFlush(tweet);
+        return tweetMapper.entityToResponseDto(savedTweet);
+    }
+
+    @Override
+    public TweetResponseDto replyTweet(TweetRequestDto tweetRequestDto, Long id) {
+        validateTweetRequest(tweetRequestDto);
+        CredentialsDto credentialsDto = tweetRequestDto.getCredentials();
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(credentialsDto.getUsername())
+                .orElseThrow(() -> new BadRequestException("Active user with username " + credentialsDto.getUsername() + " doesn't exist."));
+        credentialsValidator.validateCredentials(user, credentialsDto);
+        Tweet parentTweet = tweetRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new NotFoundException("Tweet with id " + id + " doesn't exist."));
+
+        Tweet reply = tweetMapper.requestDtoToEntity(tweetRequestDto);
+        reply.setAuthor(user);
+        reply.setInReplyTo(parentTweet); // fills in_reply_to column (foreign key to original tweet)
+        parseMentionsAndHashtags(reply); // parses any mentions and hashtags in reply
+
+        Tweet savedTweet = tweetRepository.saveAndFlush(reply);
         return tweetMapper.entityToResponseDto(savedTweet);
     }
 
