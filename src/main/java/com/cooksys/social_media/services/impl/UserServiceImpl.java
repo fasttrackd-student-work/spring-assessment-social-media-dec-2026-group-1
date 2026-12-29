@@ -12,7 +12,6 @@ import com.cooksys.social_media.dtos.TweetResponseDto;
 import com.cooksys.social_media.dtos.UserRequestDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.entities.User;
-import com.cooksys.social_media.mappers.CredentialsMapper;
 import com.cooksys.social_media.mappers.ProfileMapper;
 import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.exceptions.NotAuthorizedException;
@@ -36,8 +35,6 @@ public class UserServiceImpl implements UserService {
     private final TweetMapper tweetMapper;
 
     private final ProfileMapper profileMapper;
-
-    private final CredentialsMapper credentialsMapper;
 
     private final CredentialsValidator credentialsValidator;
 
