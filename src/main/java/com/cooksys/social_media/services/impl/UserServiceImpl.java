@@ -180,4 +180,11 @@ public class UserServiceImpl implements UserService {
                 .entitiesToResponseDtos(tweetRepository.findAllByAuthorAndDeletedFalseOrderByPostedDesc(user));
     }
 
+    @Override
+    public List<TweetResponseDto> getUserMentions(String username) {
+        User user = getUserEntity(username);
+        return tweetMapper.entitiesToResponseDtos(
+                tweetRepository.findAllByMentionedUsersAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(user));
+    }
+
 }
