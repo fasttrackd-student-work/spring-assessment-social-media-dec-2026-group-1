@@ -22,6 +22,7 @@ import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.repositories.TweetRepository;
 import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.services.UserService;
+import com.cooksys.social_media.validators.CredentialsValidator;
 
 import lombok.RequiredArgsConstructor;
 
@@ -37,6 +38,8 @@ public class UserServiceImpl implements UserService {
     private final ProfileMapper profileMapper;
 
     private final CredentialsMapper credentialsMapper;
+
+    private final CredentialsValidator credentialsValidator;
 
     @Override
     public List<UserResponseDto> getAllUsers() {
@@ -74,8 +77,7 @@ public class UserServiceImpl implements UserService {
         validateUserRequest(userRequestDto, false);
 
         User user = getUserEntity(username);
-        CredentialsDto credentialsDto = credentialsMapper.entityToDto(user.getCredentials());
-        validateCredentials(user, credentialsDto);
+        credentialsValidator.validateCredentials(user, userRequestDto.getCredentials());
         
         profileMapper.updateProfile(userRequestDto.getProfile(), user.getProfile());
         return userMapper.entityToResponseDto(userRepository.saveAndFlush(user));
