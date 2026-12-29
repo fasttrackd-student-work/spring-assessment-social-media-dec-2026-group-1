@@ -82,7 +82,7 @@ public class UserController {
     @GetMapping("/@{username}/followers")
     public List<UserResponseDto> getUserFollowers(@PathVariable String username)
     {
-        return null;
+        return userService.getUserFollowers(username);
     }
 
     @GetMapping("/@{username}/following")
