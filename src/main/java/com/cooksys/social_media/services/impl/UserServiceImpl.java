@@ -30,10 +30,10 @@ import lombok.RequiredArgsConstructor;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-    private final UserMapper userMapper;
     private final TweetRepository tweetRepository;
-    private final TweetMapper tweetMapper;
 
+    private final UserMapper userMapper;
+    private final TweetMapper tweetMapper;
     private final ProfileMapper profileMapper;
 
     private final CredentialsValidator credentialsValidator;
@@ -51,13 +51,13 @@ public class UserServiceImpl implements UserService {
         Optional<User> existingUserOpt = userRepository.findByCredentialsUsername(username);
         // if the username exists
         if( existingUserOpt.isPresent() ) {
+            User existingUser = existingUserOpt.get();
             // ... but it's already active, throw error
-            if( existingUserOpt.get().isDeleted() == false ) {
+            if( existingUser.isDeleted() == false ) {
                 throw new BadRequestException("Username " + username + " already belongs to an active user.");
             }
 
-            if (!existingUserOpt.get().getCredentials().getPassword()
-                    .equals(userRequestDto.getCredentials().getPassword())) {
+            if (!credentialsValidator.passwordsMatch(existingUser, userRequestDto.getCredentials())) {
                 throw new BadRequestException("Username " + username + " is already taken.");
             }
         }
@@ -136,29 +136,20 @@ public class UserServiceImpl implements UserService {
 
     private void validateUserRequest(UserRequestDto userRequestDto, boolean requireEmail) {
         if (userRequestDto == null
-                || userRequestDto.getCredentials() == null
-                || userRequestDto.getCredentials().getUsername() == null
-                || userRequestDto.getCredentials().getPassword() == null
+                || !credentialsValidator.existsWithRequiredFields(userRequestDto.getCredentials())
                 || userRequestDto.getProfile() == null
                 || (requireEmail && userRequestDto.getProfile().getEmail() == null)) {
             throw new BadRequestException("Invalid user request, all mandatory fields required.");
         }
     }
 
-    private void validateCredentials(CredentialsDto credentialsDto) {
-        // check if credentials are missing
-        if (credentialsDto == null || credentialsDto.getUsername() == null || credentialsDto.getPassword() == null) {
-            throw new BadRequestException("Invalid credentials, all mandatory field required.");
-        }
-    }
-
     private User getAuthorizedUser(CredentialsDto credentialsDto) {
-        validateCredentials(credentialsDto);
+        credentialsValidator.validateCredentialsFields(credentialsDto);
         Optional<User> existingUserOpt = userRepository.findByCredentialsUsernameAndDeletedFalse(credentialsDto.getUsername());
 
         // check if credentials match the user
         if (existingUserOpt.isEmpty()
-        || !existingUserOpt.get().getCredentials().getPassword().equals(credentialsDto.getPassword())) {
+        || !credentialsValidator.passwordsMatch(existingUserOpt.get(), credentialsDto)) {
             throw new NotAuthorizedException("Credentials does not match the user.");
         }
 
@@ -176,21 +167,10 @@ public class UserServiceImpl implements UserService {
         return userMapper.entityToResponseDto(getUserEntity(username));
     }
 
-    private void validateCredentials(User user, CredentialsDto credentialsDto) {
-        if (credentialsDto.getUsername() == null || credentialsDto.getPassword() == null) {
-            throw new BadRequestException("Username and password are required");
-        }
-
-        if (!user.getCredentials().getUsername().equals(credentialsDto.getUsername())
-                || !user.getCredentials().getPassword().equals(credentialsDto.getPassword())) {
-            throw new NotAuthorizedException("Username or password is incorrect");
-        }
-    }
-
     @Override
     public UserResponseDto deleteUser(String username, CredentialsDto credentialsDto) {
         User userToDelete = getUserEntity(username);
-        validateCredentials(userToDelete, credentialsDto);
+        credentialsValidator.validateCredentials(userToDelete, credentialsDto);
 
         userToDelete.setDeleted(true);
         userRepository.saveAndFlush(userToDelete);
