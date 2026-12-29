@@ -2,7 +2,9 @@ package com.cooksys.social_media.services.impl;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -16,12 +18,14 @@ import org.springframework.stereotype.Service;
 import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.TweetRequestDto;
 import com.cooksys.social_media.dtos.TweetResponseDto;
+import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.entities.Tweet;
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.services.TweetService;
 import com.cooksys.social_media.validators.CredentialsValidator;
 import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.mappers.TweetMapper;
+import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.repositories.TweetRepository;
 import com.cooksys.social_media.repositories.UserRepository;
 
@@ -43,6 +47,7 @@ public class TweetServiceImpl implements TweetService {
     private final UserRepository userRepository;
 
     private final HashtagRepository hashtagRepository;
+    private final UserMapper userMapper;
 
     @Override
     public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto) {
@@ -175,4 +180,19 @@ public class TweetServiceImpl implements TweetService {
 
         return tweetMapper.entityToResponseDto(deletedTweet);
     }
+
+    @Override
+    public List<UserResponseDto> getMentions(Long id) {
+        Tweet tweet = getTweetEntity(id);
+        List<User> activeUsers = new ArrayList<>();
+
+        for (User user : tweet.getMentionedUsers()) {
+            if (!user.isDeleted()) {
+                activeUsers.add(user);
+            }
+        }
+
+        return userMapper.entitiesToDtos(activeUsers);
+    }
+    
 }
