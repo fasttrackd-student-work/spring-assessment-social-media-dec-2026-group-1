@@ -62,6 +62,24 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
+    public TweetResponseDto repostTweet(CredentialsDto credentialsDto, Long id) {
+        if (credentialsDto == null || credentialsDto.getUsername() == null || credentialsDto.getPassword() == null) {
+            throw new BadRequestException("Credentials are required.");
+        }
+
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(credentialsDto.getUsername())
+                .orElseThrow(() -> new BadRequestException("Active user with username " + credentialsDto.getUsername() + " doesn't exist."));
+        credentialsValidator.validateCredentials(user, credentialsDto);
+        Tweet originalTweet = tweetRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new NotFoundException("Tweet with id " + id + " doesn't exist."));
+
+        Tweet repost = new Tweet(); // repost has no content
+        repost.setAuthor(user);
+        repost.setRepostOf(originalTweet); // fills repost_of column (foreign key to the original tweet)
+
+        Tweet savedTweet = tweetRepository.saveAndFlush(repost);
+        return tweetMapper.entityToResponseDto(savedTweet);
+    }
     public TweetResponseDto replyTweet(TweetRequestDto tweetRequestDto, Long id) {
         validateTweetRequest(tweetRequestDto);
         CredentialsDto credentialsDto = tweetRequestDto.getCredentials();
