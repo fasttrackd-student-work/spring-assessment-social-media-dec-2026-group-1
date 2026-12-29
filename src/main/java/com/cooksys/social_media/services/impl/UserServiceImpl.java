@@ -44,6 +44,11 @@ public class UserServiceImpl implements UserService {
             if( existingUserOpt.get().isDeleted() == false ) {
                 throw new BadRequestException("Username " + username + " already belongs to an active user.");
             }
+
+            if (!existingUserOpt.get().getCredentials().getPassword()
+                    .equals(userRequestDto.getCredentials().getPassword())) {
+                throw new BadRequestException("Username " + username + " is already taken.");
+            }
         }
 
         // either reactivating a previously deleted user or creating a new one
@@ -139,6 +144,28 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserResponseDto getUserByUsername(String username) {
         return userMapper.entityToResponseDto(getUserEntity(username));
+    }
+
+    private void validateCredentials(User user, CredentialsDto credentialsDto) {
+        if (credentialsDto.getUsername() == null || credentialsDto.getPassword() == null) {
+            throw new BadRequestException("Username and password are required");
+        }
+
+        if (!user.getCredentials().getUsername().equals(credentialsDto.getUsername())
+                || !user.getCredentials().getPassword().equals(credentialsDto.getPassword())) {
+            throw new NotAuthorizedException("Username or password is incorrect");
+        }
+    }
+
+    @Override
+    public UserResponseDto deleteUser(String username, CredentialsDto credentialsDto) {
+        User userToDelete = getUserEntity(username);
+        validateCredentials(userToDelete, credentialsDto);
+
+        userToDelete.setDeleted(true);
+        userRepository.saveAndFlush(userToDelete);
+
+        return userMapper.entityToResponseDto(userToDelete);
     }
 
 }

@@ -18,7 +18,7 @@ public class ValidateController {
 
     @GetMapping("/tag/exists/{label}")
     public boolean tagExists(@PathVariable String label) {
-        return false;
+        return validateService.tagExists(label);
     }
 
     @GetMapping("/username/exists/@{username}")
@@ -28,6 +28,6 @@ public class ValidateController {
 
     @GetMapping("/username/available/@{username}")
     public boolean usernameAvailable(@PathVariable String username) {
-        return false;
+        return validateService.usernameAvailable(username);
     }
 }
