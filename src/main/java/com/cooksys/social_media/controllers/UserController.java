@@ -70,25 +70,25 @@ public class UserController {
     @GetMapping("/@{username}/tweets")
     public List<TweetResponseDto> getUserTweets(@PathVariable String username)
     {
-        return null;
+        return userService.getUserTweets(username);
     }
 
     @GetMapping("/@{username}/mentions")
     public List<TweetResponseDto> getUserMentions(@PathVariable String username)
     {
-        return null;
+        return userService.getUserMentions(username);
     }
 
     @GetMapping("/@{username}/followers")
     public List<UserResponseDto> getUserFollowers(@PathVariable String username)
     {
-        return null;
+        return userService.getUserFollowers(username);
     }
 
     @GetMapping("/@{username}/following")
     public List<UserResponseDto> getUserFollowing(@PathVariable String username)
     {
-        return null;
+        return userService.getUserFollowing(username);
     }
 
 }
