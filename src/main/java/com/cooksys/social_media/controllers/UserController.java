@@ -76,7 +76,7 @@ public class UserController {
     @GetMapping("/@{username}/mentions")
     public List<TweetResponseDto> getUserMentions(@PathVariable String username)
     {
-        return null;
+        return userService.getUserMentions(username);
     }
 
     @GetMapping("/@{username}/followers")

@@ -14,6 +14,7 @@ public interface UserService {
     UserResponseDto createUser( UserRequestDto userRequestDto );
     UserResponseDto deleteUser(String username, CredentialsDto credentialsDto);
     List<TweetResponseDto> getUserTweets(String username);
+    List<TweetResponseDto> getUserMentions(String username);
 
     void unfollowUser(CredentialsDto credentialsDto, String username);
     void followUser(CredentialsDto credentialsDto, String username);
