@@ -9,6 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.entities.Hashtag;
 import com.cooksys.social_media.entities.Tweet;
+import com.cooksys.social_media.services.TweetService;
 
 import java.util.List;
 
@@ -18,6 +19,7 @@ import java.util.List;
 
 public class TweetController {
 
+    private final TweetService tweetService;
 
     @GetMapping
     public List<TweetResponseDto> getAllTweets()
@@ -46,7 +48,7 @@ public class TweetController {
     @PostMapping("/{id}/like")
     public void likeTweet(@RequestBody CredentialsDto credentialsDto, @PathVariable Long id)
     {
-
+        tweetService.likeTweet(credentialsDto, id);
     }
 
     @PostMapping("/{id}/reply")
