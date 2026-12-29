@@ -7,5 +7,8 @@ import com.cooksys.social_media.dtos.CredentialsDto;
 public interface TweetService {
     void likeTweet(CredentialsDto credentialsDto, Long id);
     TweetResponseDto createTweet(TweetRequestDto tweetRequestDto);
+    TweetResponseDto getTweetById(Long id);
+
+    TweetResponseDto deleteTweet(Long id);
 
 }

@@ -17,6 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.cooksys.social_media.entities.Hashtag;
+import com.cooksys.social_media.exceptions.NotFoundException;
 import com.cooksys.social_media.repositories.HashtagRepository;
 import org.springframework.stereotype.Service;
 
@@ -135,5 +136,24 @@ public class TweetServiceImpl implements TweetService {
         if( tweetRequestDto.getCredentials() == null ) {
             throw new BadRequestException("Request must contain credentials.");
         }
+    }
+
+    private Tweet getTweetEntity(Long id)
+    {
+        return tweetRepository.findByIdAndDeletedFalse(id).orElseThrow(() -> new NotFoundException("No tweet found with this id " + id));
+    }
+
+    @Override
+    public TweetResponseDto getTweetById(Long id) {
+        return tweetMapper.entityToResponseDto(getTweetEntity(id));
+    }
+
+    @Override
+    public TweetResponseDto deleteTweet(Long id) {
+        Tweet deletedTweet = getTweetEntity(id);
+        deletedTweet.setDeleted(true);
+        tweetRepository.saveAndFlush(deletedTweet);
+
+        return tweetMapper.entityToResponseDto(deletedTweet);
     }
 }
