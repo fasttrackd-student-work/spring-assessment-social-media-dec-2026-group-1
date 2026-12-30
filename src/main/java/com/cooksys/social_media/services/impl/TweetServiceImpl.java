@@ -203,7 +203,7 @@ public class TweetServiceImpl implements TweetService {
             throw new NotFoundException("No such active tweet exists");
         }
 
-        return tweetMapper.entitiesToResponseDtos(tweetRepository.findAllByRepostOf(tweet));
+        return tweetMapper.entitiesToResponseDtos(tweetRepository.findAllByRepostOfAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(tweet));
     }
 
 
