@@ -29,7 +29,7 @@ public class CredentialsValidator {
     }
     
     public void validateCredentials(User user, CredentialsDto credentialsDto) {
-        
+
         if( user == null || credentialsDto == null ) {
             throw new BadRequestException("User and credentials are required");
         }

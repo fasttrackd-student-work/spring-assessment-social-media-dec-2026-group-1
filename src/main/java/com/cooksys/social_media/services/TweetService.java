@@ -8,7 +8,7 @@ import com.cooksys.social_media.dtos.TweetResponseDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
 
 public interface TweetService {
-
+    void likeTweet(CredentialsDto credentialsDto, Long id);
     TweetResponseDto createTweet(TweetRequestDto tweetRequestDto);
     TweetResponseDto repostTweet(CredentialsDto credentialsDto, Long id);
     TweetResponseDto replyTweet(TweetRequestDto tweetRequestDto, Long id);

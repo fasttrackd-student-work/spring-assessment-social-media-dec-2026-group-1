@@ -1,5 +1,13 @@
 package com.cooksys.social_media.services.impl;
 
+import com.cooksys.social_media.dtos.CredentialsDto;
+import com.cooksys.social_media.entities.Tweet;
+import com.cooksys.social_media.entities.User;
+import com.cooksys.social_media.exceptions.BadRequestException;
+import com.cooksys.social_media.exceptions.NotFoundException;
+import com.cooksys.social_media.repositories.TweetRepository;
+import com.cooksys.social_media.repositories.UserRepository;
+import com.cooksys.social_media.validators.CredentialsValidator;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -11,23 +19,16 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.cooksys.social_media.entities.Hashtag;
-import com.cooksys.social_media.exceptions.NotFoundException;
 import com.cooksys.social_media.repositories.HashtagRepository;
 import org.springframework.stereotype.Service;
 
-import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.TweetRequestDto;
 import com.cooksys.social_media.dtos.TweetResponseDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
-import com.cooksys.social_media.entities.Tweet;
-import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.services.TweetService;
-import com.cooksys.social_media.validators.CredentialsValidator;
-import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.mappers.TweetMapper;
 import com.cooksys.social_media.mappers.UserMapper;
-import com.cooksys.social_media.repositories.TweetRepository;
-import com.cooksys.social_media.repositories.UserRepository;
+
 
 import lombok.RequiredArgsConstructor;
 
@@ -45,6 +46,23 @@ public class TweetServiceImpl implements TweetService {
     private final TweetRepository tweetRepository;
 
     private final UserRepository userRepository;
+
+
+    @Override
+    public void likeTweet(CredentialsDto credentialsDto, Long id) {
+        if (credentialsDto == null || credentialsDto.getUsername() == null || credentialsDto.getPassword() == null) {
+            throw new BadRequestException("Credentials are required.");
+        }
+
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(credentialsDto.getUsername())
+                .orElseThrow(() -> new BadRequestException("Active user with username " + credentialsDto.getUsername() + " doesn't exist."));
+        credentialsValidator.validateCredentials(user, credentialsDto);
+
+        Tweet tweet = tweetRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new NotFoundException("Tweet with id " + id + " doesn't exist."));
+        user.getLikedTweets().add(tweet); // likedTweets is a set, so like is only stored one time
+        userRepository.saveAndFlush(user);
+    }
 
     private final HashtagRepository hashtagRepository;
     private final UserMapper userMapper;
