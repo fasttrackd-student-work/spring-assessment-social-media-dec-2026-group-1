@@ -11,7 +11,6 @@ public interface TweetService {
     TweetResponseDto replyTweet(TweetRequestDto tweetRequestDto, Long id);
     TweetResponseDto getTweetById(Long id);
     TweetResponseDto deleteTweet(CredentialsDto credentialsDto, Long id);
-    TweetResponseDto deleteTweet(Long id);
     ContextDto getContext(Long id);
     List<UserResponseDto> getMentions(Long id);
     List<TweetResponseDto> getReplies(Long id);
