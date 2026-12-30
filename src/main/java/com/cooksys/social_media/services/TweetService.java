@@ -8,9 +8,12 @@ import com.cooksys.social_media.dtos.TweetRequestDto;
 import com.cooksys.social_media.dtos.TweetResponseDto;
 import com.cooksys.social_media.dtos.UserResponseDto;
 
+import java.util.List;
+
 public interface TweetService {
     void likeTweet(CredentialsDto credentialsDto, Long id);
     TweetResponseDto createTweet(TweetRequestDto tweetRequestDto);
+    List<TweetResponseDto> getAllTweets();
     TweetResponseDto repostTweet(CredentialsDto credentialsDto, Long id);
     TweetResponseDto replyTweet(TweetRequestDto tweetRequestDto, Long id);
     TweetResponseDto getTweetById(Long id);

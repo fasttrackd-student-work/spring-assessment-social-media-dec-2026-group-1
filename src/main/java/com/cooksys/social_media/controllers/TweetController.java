@@ -2,6 +2,7 @@ package com.cooksys.social_media.controllers;
 
 import com.cooksys.social_media.dtos.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
 import com.cooksys.social_media.entities.User;
@@ -21,7 +22,7 @@ public class TweetController {
     @GetMapping
     public List<TweetResponseDto> getAllTweets()
     {
-        return null;
+        return tweetService.getAllTweets();
     }
 
     @PostMapping

@@ -85,6 +85,11 @@ public class TweetServiceImpl implements TweetService {
         return tweetMapper.entityToResponseDto(savedTweet);
     }
 
+    public List<TweetResponseDto> getAllTweets()
+    {
+        return tweetMapper.entitiesToResponseDtos(tweetRepository.findAllByDeletedFalseOrderByPostedDesc());
+    }
+    
     @Override
     public TweetResponseDto repostTweet(CredentialsDto credentialsDto, Long id) {
         if (credentialsDto == null || credentialsDto.getUsername() == null || credentialsDto.getPassword() == null) {
