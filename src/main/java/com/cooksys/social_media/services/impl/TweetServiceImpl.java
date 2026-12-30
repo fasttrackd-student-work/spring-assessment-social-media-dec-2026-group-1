@@ -194,5 +194,12 @@ public class TweetServiceImpl implements TweetService {
 
         return userMapper.entitiesToDtos(activeUsers);
     }
-    
+
+    @Override
+    public List<TweetResponseDto> getReplies(Long id) {
+        Tweet tweet = getTweetEntity(id);
+        return tweetMapper.entitiesToResponseDtos(
+                tweetRepository.findAllByInReplyToAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(tweet));
+    }
+
 }

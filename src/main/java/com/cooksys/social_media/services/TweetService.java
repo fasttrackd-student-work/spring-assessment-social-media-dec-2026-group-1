@@ -16,5 +16,6 @@ public interface TweetService {
 
     TweetResponseDto deleteTweet(Long id);
     List<UserResponseDto> getMentions(Long id);
+    List<TweetResponseDto> getReplies(Long id);
 
 }
