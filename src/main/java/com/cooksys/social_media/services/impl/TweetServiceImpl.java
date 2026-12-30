@@ -15,16 +15,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.cooksys.social_media.dtos.HashtagDto;
-import com.cooksys.social_media.entities.Hashtag;
-import com.cooksys.social_media.exceptions.NotFoundException;
 import com.cooksys.social_media.mappers.HashtagMapper;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import com.cooksys.social_media.dtos.ContextDto;
 import com.cooksys.social_media.entities.Hashtag;
