@@ -204,7 +204,8 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public List<UserResponseDto> getLikes(Long id) {
-        return userMapper.entitiesToDtos(userRepository.findAllByLikedTweetsIdAndDeletedFalse(id));
+        Tweet tweet = getTweetEntity(id);
+        return userMapper.entitiesToDtos(userRepository.findAllByLikedTweetsIdAndDeletedFalse(tweet.getId()));
     }
     
     @Override
