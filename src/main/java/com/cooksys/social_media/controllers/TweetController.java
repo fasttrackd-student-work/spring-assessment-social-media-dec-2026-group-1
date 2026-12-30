@@ -39,7 +39,7 @@ public class TweetController {
     @DeleteMapping("/{id}")
     public TweetResponseDto deleteTweet(@RequestBody CredentialsDto credentialsDto, @PathVariable Long id)
     {
-        return tweetService.deleteTweet(id);
+        return tweetService.deleteTweet(credentialsDto, id);
     }
 
     @PostMapping("/{id}/like")
