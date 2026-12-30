@@ -5,6 +5,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
+import com.cooksys.social_media.entities.User;
+import com.cooksys.social_media.entities.Hashtag;
+import com.cooksys.social_media.entities.Tweet;
 import com.cooksys.social_media.services.TweetService;
 
 import java.util.List;
@@ -37,24 +40,24 @@ public class TweetController {
     @DeleteMapping("/{id}")
     public TweetResponseDto deleteTweet(@RequestBody CredentialsDto credentialsDto, @PathVariable Long id)
     {
-        return new TweetResponseDto();
+        return tweetService.deleteTweet(id);
     }
 
     @PostMapping("/{id}/like")
     public void likeTweet(@RequestBody CredentialsDto credentialsDto, @PathVariable Long id)
     {
-
+        tweetService.likeTweet(credentialsDto, id);
     }
 
     @PostMapping("/{id}/reply")
     public TweetResponseDto replyTweet(@RequestBody TweetRequestDto tweetRequestDto, @PathVariable Long id)
     {
-        return new  TweetResponseDto();
+        return tweetService.replyTweet(tweetRequestDto, id);
     }
     @PostMapping("/{id}/repost")
     public TweetResponseDto repostTweet(@RequestBody CredentialsDto credentialsDto, @PathVariable Long id)
     {
-        return new TweetResponseDto();
+        return tweetService.repostTweet(credentialsDto, id);
     }
 
 
@@ -72,14 +75,15 @@ public class TweetController {
     }
 
     @GetMapping("/{id}/context")
-    public ContextDto getContext(@PathVariable Long id) {
-        return new ContextDto();
+    public ContextDto getContext(@PathVariable Long id)
+    {
+        return tweetService.getContext(id);
     }
 
     @GetMapping("/{id}/replies")
     public List<TweetResponseDto> getReplies(@PathVariable Long id)
     {
-        return null;
+        return tweetService.getReplies(id);
     }
 
     @GetMapping("/{id}/reposts")
@@ -91,7 +95,7 @@ public class TweetController {
     @GetMapping("/{id}/mentions")
     public List<UserResponseDto> getMentions(@PathVariable Long id)
     {
-        return null;
+        return tweetService.getMentions(id);
     }
 
 }

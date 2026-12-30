@@ -22,6 +22,8 @@ public interface TweetRepository extends JpaRepository<Tweet, Long> {
 
     List<Tweet> findAllByAuthorInAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(List<User> authors);
 
+    List<Tweet> findAllByInReplyToAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(Tweet tweet);
+
     Optional<Tweet> findByIdAndDeletedFalse(Long id);
 
 }
