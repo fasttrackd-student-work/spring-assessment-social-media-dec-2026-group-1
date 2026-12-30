@@ -7,6 +7,7 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -33,7 +34,7 @@ public class Tweet {
     private String content;
 
     @OneToMany(mappedBy = "inReplyTo")
-    private List<Tweet> replies;
+    private List<Tweet> replies = new ArrayList<>();
 
     @OneToMany(mappedBy = "repostOf")
     private List<Tweet> reposts;

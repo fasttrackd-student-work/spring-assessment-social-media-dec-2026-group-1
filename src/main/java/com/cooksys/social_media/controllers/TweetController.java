@@ -4,6 +4,9 @@ import com.cooksys.social_media.dtos.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import com.cooksys.social_media.entities.User;
+import com.cooksys.social_media.entities.Hashtag;
+import com.cooksys.social_media.entities.Tweet;
 import com.cooksys.social_media.services.TweetService;
 
 import java.util.List;
@@ -42,7 +45,7 @@ public class TweetController {
     @PostMapping("/{id}/like")
     public void likeTweet(@RequestBody CredentialsDto credentialsDto, @PathVariable Long id)
     {
-
+        tweetService.likeTweet(credentialsDto, id);
     }
 
     @PostMapping("/{id}/reply")
@@ -71,14 +74,15 @@ public class TweetController {
     }
 
     @GetMapping("/{id}/context")
-    public ContextDto getContext(@PathVariable Long id) {
-        return new ContextDto();
+    public ContextDto getContext(@PathVariable Long id)
+    {
+        return tweetService.getContext(id);
     }
 
     @GetMapping("/{id}/replies")
     public List<TweetResponseDto> getReplies(@PathVariable Long id)
     {
-        return null;
+        return tweetService.getReplies(id);
     }
 
     @GetMapping("/{id}/reposts")
