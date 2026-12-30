@@ -232,6 +232,7 @@ public class TweetServiceImpl implements TweetService {
     private void sortOldestFirst(List<Tweet> tweets) {
         tweets.sort((a, b) -> a.getPosted().compareTo(b.getPosted()));
     }
+
     public List<UserResponseDto> getMentions(Long id) {
         Tweet tweet = getTweetEntity(id);
         List<User> activeUsers = new ArrayList<>();
