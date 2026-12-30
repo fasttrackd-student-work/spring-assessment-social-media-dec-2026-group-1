@@ -51,12 +51,12 @@ public class TweetController {
     @PostMapping("/{id}/reply")
     public TweetResponseDto replyTweet(@RequestBody TweetRequestDto tweetRequestDto, @PathVariable Long id)
     {
-        return new  TweetResponseDto();
+        return tweetService.replyTweet(tweetRequestDto, id);
     }
     @PostMapping("/{id}/repost")
     public TweetResponseDto repostTweet(@RequestBody CredentialsDto credentialsDto, @PathVariable Long id)
     {
-        return new TweetResponseDto();
+        return tweetService.repostTweet(credentialsDto, id);
     }
 
 
@@ -81,7 +81,7 @@ public class TweetController {
     @GetMapping("/{id}/replies")
     public List<TweetResponseDto> getReplies(@PathVariable Long id)
     {
-        return null;
+        return tweetService.getReplies(id);
     }
 
     @GetMapping("/{id}/reposts")
@@ -93,7 +93,7 @@ public class TweetController {
     @GetMapping("/{id}/mentions")
     public List<UserResponseDto> getMentions(@PathVariable Long id)
     {
-        return null;
+        return tweetService.getMentions(id);
     }
 
 }

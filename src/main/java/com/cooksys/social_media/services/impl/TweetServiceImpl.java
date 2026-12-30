@@ -10,7 +10,9 @@ import com.cooksys.social_media.repositories.UserRepository;
 import com.cooksys.social_media.validators.CredentialsValidator;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -22,8 +24,11 @@ import org.springframework.stereotype.Service;
 
 import com.cooksys.social_media.dtos.TweetRequestDto;
 import com.cooksys.social_media.dtos.TweetResponseDto;
+import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.services.TweetService;
 import com.cooksys.social_media.mappers.TweetMapper;
+import com.cooksys.social_media.mappers.UserMapper;
+
 
 import lombok.RequiredArgsConstructor;
 
@@ -60,6 +65,7 @@ public class TweetServiceImpl implements TweetService {
     }
 
     private final HashtagRepository hashtagRepository;
+    private final UserMapper userMapper;
 
     @Override
     public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto) {
@@ -75,6 +81,43 @@ public class TweetServiceImpl implements TweetService {
         parseMentionsAndHashtags(tweet);
 
         Tweet savedTweet = tweetRepository.saveAndFlush(tweet);
+        return tweetMapper.entityToResponseDto(savedTweet);
+    }
+
+    @Override
+    public TweetResponseDto repostTweet(CredentialsDto credentialsDto, Long id) {
+        if (credentialsDto == null || credentialsDto.getUsername() == null || credentialsDto.getPassword() == null) {
+            throw new BadRequestException("Credentials are required.");
+        }
+
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(credentialsDto.getUsername())
+                .orElseThrow(() -> new BadRequestException("Active user with username " + credentialsDto.getUsername() + " doesn't exist."));
+        credentialsValidator.validateCredentials(user, credentialsDto);
+        Tweet originalTweet = tweetRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new NotFoundException("Tweet with id " + id + " doesn't exist."));
+
+        Tweet repost = new Tweet(); // repost has no content
+        repost.setAuthor(user);
+        repost.setRepostOf(originalTweet); // fills repost_of column (foreign key to the original tweet)
+
+        Tweet savedTweet = tweetRepository.saveAndFlush(repost);
+        return tweetMapper.entityToResponseDto(savedTweet);
+    }
+    public TweetResponseDto replyTweet(TweetRequestDto tweetRequestDto, Long id) {
+        validateTweetRequest(tweetRequestDto);
+        CredentialsDto credentialsDto = tweetRequestDto.getCredentials();
+        User user = userRepository.findByCredentialsUsernameAndDeletedFalse(credentialsDto.getUsername())
+                .orElseThrow(() -> new BadRequestException("Active user with username " + credentialsDto.getUsername() + " doesn't exist."));
+        credentialsValidator.validateCredentials(user, credentialsDto);
+        Tweet parentTweet = tweetRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new NotFoundException("Tweet with id " + id + " doesn't exist."));
+
+        Tweet reply = tweetMapper.requestDtoToEntity(tweetRequestDto);
+        reply.setAuthor(user);
+        reply.setInReplyTo(parentTweet); // fills in_reply_to column (foreign key to original tweet)
+        parseMentionsAndHashtags(reply); // parses any mentions and hashtags in reply
+
+        Tweet savedTweet = tweetRepository.saveAndFlush(reply);
         return tweetMapper.entityToResponseDto(savedTweet);
     }
 
@@ -155,4 +198,26 @@ public class TweetServiceImpl implements TweetService {
 
         return tweetMapper.entityToResponseDto(deletedTweet);
     }
+
+    @Override
+    public List<UserResponseDto> getMentions(Long id) {
+        Tweet tweet = getTweetEntity(id);
+        List<User> activeUsers = new ArrayList<>();
+
+        for (User user : tweet.getMentionedUsers()) {
+            if (!user.isDeleted()) {
+                activeUsers.add(user);
+            }
+        }
+
+        return userMapper.entitiesToDtos(activeUsers);
+    }
+
+    @Override
+    public List<TweetResponseDto> getReplies(Long id) {
+        Tweet tweet = getTweetEntity(id);
+        return tweetMapper.entitiesToResponseDtos(
+                tweetRepository.findAllByInReplyToAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(tweet));
+    }
+
 }
