@@ -88,7 +88,7 @@ public class TweetController {
     @GetMapping("/{id}/reposts")
     public List<TweetResponseDto> getReposts(@PathVariable Long id)
     {
-        return null;
+        return tweetService.getReposts(id);
     }
 
     @GetMapping("/{id}/mentions")

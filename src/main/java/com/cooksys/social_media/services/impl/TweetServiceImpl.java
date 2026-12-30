@@ -270,6 +270,18 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
+    public List<TweetResponseDto> getReposts(Long id)
+    {
+        Tweet tweet = getTweetEntity(id);
+        if (tweet.isDeleted()) {
+            throw new NotFoundException("No such active tweet exists");
+        }
+
+        return tweetMapper.entitiesToResponseDtos(tweetRepository.findAllByRepostOfAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(tweet));
+    }
+
+
+    
     public List<TweetResponseDto> getReplies(Long id) {
         Tweet tweet = getTweetEntity(id);
         return tweetMapper.entitiesToResponseDtos(
