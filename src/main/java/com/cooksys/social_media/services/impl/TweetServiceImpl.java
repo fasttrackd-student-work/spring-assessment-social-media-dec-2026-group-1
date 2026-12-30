@@ -11,13 +11,16 @@ import com.cooksys.social_media.validators.CredentialsValidator;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import com.cooksys.social_media.dtos.HashtagDto;
+import com.cooksys.social_media.mappers.HashtagMapper;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import com.cooksys.social_media.dtos.ContextDto;
 import com.cooksys.social_media.entities.Hashtag;
@@ -50,6 +53,7 @@ public class TweetServiceImpl implements TweetService {
     private final UserMapper userMapper;
     private final UserRepository userRepository;
 
+    private final HashtagMapper hashtagMapper;
     private final HashtagRepository hashtagRepository;
 
     @Override
@@ -233,6 +237,14 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
+    public List<HashtagDto> getTweetHashtags(Long id)
+    {
+        Tweet tweet = getTweetEntity(id);
+        List<Hashtag> hashtags = new ArrayList<>(tweet.getHashtags());
+        return hashtagMapper.entitiesToDtos(hashtags);
+
+    }
+
     public List<UserResponseDto> getLikes(Long id) {
         Tweet tweet = getTweetEntity(id);
         return userMapper.entitiesToDtos(userRepository.findAllByLikedTweetsIdAndDeletedFalse(tweet.getId()));
