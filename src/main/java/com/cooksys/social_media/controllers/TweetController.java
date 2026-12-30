@@ -91,7 +91,7 @@ public class TweetController {
     @GetMapping("/{id}/mentions")
     public List<UserResponseDto> getMentions(@PathVariable Long id)
     {
-        return null;
+        return tweetService.getMentions(id);
     }
 
 }
