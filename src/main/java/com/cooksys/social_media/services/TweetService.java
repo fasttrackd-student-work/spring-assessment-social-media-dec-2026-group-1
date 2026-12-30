@@ -1,5 +1,6 @@
 package com.cooksys.social_media.services;
 
+import com.cooksys.social_media.dtos.ContextDto;
 import java.util.List;
 
 import com.cooksys.social_media.dtos.CredentialsDto;
@@ -13,8 +14,8 @@ public interface TweetService {
     TweetResponseDto repostTweet(CredentialsDto credentialsDto, Long id);
     TweetResponseDto replyTweet(TweetRequestDto tweetRequestDto, Long id);
     TweetResponseDto getTweetById(Long id);
-
     TweetResponseDto deleteTweet(Long id);
+    ContextDto getContext(Long id);
     List<UserResponseDto> getMentions(Long id);
     List<TweetResponseDto> getReplies(Long id);
 

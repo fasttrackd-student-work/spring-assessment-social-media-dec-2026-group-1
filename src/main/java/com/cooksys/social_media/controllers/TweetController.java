@@ -74,8 +74,9 @@ public class TweetController {
     }
 
     @GetMapping("/{id}/context")
-    public ContextDto getContext(@PathVariable Long id) {
-        return new ContextDto();
+    public ContextDto getContext(@PathVariable Long id)
+    {
+        return tweetService.getContext(id);
     }
 
     @GetMapping("/{id}/replies")
