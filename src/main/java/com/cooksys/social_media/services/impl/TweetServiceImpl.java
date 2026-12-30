@@ -157,9 +157,17 @@ public class TweetServiceImpl implements TweetService {
         }
     }
 
+    // get only active tweets
     private Tweet getTweetEntity(Long id)
     {
+        return tweetRepository.findByIdAndDeletedFalse(id).orElseThrow(() -> new NotFoundException("No tweet found with this id " + id));
+    }
+
+    // get both active and deleted tweets
+    private Tweet getTweetEntityAnyStatus(Long id)
+    {
         return tweetRepository.findById(id).orElseThrow(() -> new NotFoundException("No tweet found with this id " + id));
+
     }
 
     @Override
@@ -169,7 +177,7 @@ public class TweetServiceImpl implements TweetService {
 
     @Override
     public TweetResponseDto deleteTweet(CredentialsDto credentialsDto, Long id) {
-        Tweet deletedTweet = getTweetEntity(id);
+        Tweet deletedTweet = getTweetEntityAnyStatus(id);
 
         if (deletedTweet.isDeleted())
         {
