@@ -3,6 +3,7 @@ package com.cooksys.social_media.services.impl;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -16,12 +17,14 @@ import org.springframework.stereotype.Service;
 import com.cooksys.social_media.dtos.CredentialsDto;
 import com.cooksys.social_media.dtos.TweetRequestDto;
 import com.cooksys.social_media.dtos.TweetResponseDto;
+import com.cooksys.social_media.dtos.UserResponseDto;
 import com.cooksys.social_media.entities.Tweet;
 import com.cooksys.social_media.entities.User;
 import com.cooksys.social_media.services.TweetService;
 import com.cooksys.social_media.validators.CredentialsValidator;
 import com.cooksys.social_media.exceptions.BadRequestException;
 import com.cooksys.social_media.mappers.TweetMapper;
+import com.cooksys.social_media.mappers.UserMapper;
 import com.cooksys.social_media.repositories.TweetRepository;
 import com.cooksys.social_media.repositories.UserRepository;
 
@@ -40,6 +43,7 @@ public class TweetServiceImpl implements TweetService {
     private final TweetMapper tweetMapper;
     private final TweetRepository tweetRepository;
 
+    private final UserMapper userMapper;
     private final UserRepository userRepository;
 
     private final HashtagRepository hashtagRepository;
@@ -80,6 +84,8 @@ public class TweetServiceImpl implements TweetService {
         Tweet savedTweet = tweetRepository.saveAndFlush(repost);
         return tweetMapper.entityToResponseDto(savedTweet);
     }
+
+    @Override
     public TweetResponseDto replyTweet(TweetRequestDto tweetRequestDto, Long id) {
         validateTweetRequest(tweetRequestDto);
         CredentialsDto credentialsDto = tweetRequestDto.getCredentials();
@@ -174,5 +180,10 @@ public class TweetServiceImpl implements TweetService {
         tweetRepository.saveAndFlush(deletedTweet);
 
         return tweetMapper.entityToResponseDto(deletedTweet);
+    }
+
+    @Override
+    public List<UserResponseDto> getLikes(Long id) {
+        return userMapper.entitiesToDtos(userRepository.findAllByLikedTweetsIdAndDeletedFalse(id));
     }
 }
