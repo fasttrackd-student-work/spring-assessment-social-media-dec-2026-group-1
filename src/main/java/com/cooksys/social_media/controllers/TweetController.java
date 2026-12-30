@@ -39,7 +39,7 @@ public class TweetController {
     @DeleteMapping("/{id}")
     public TweetResponseDto deleteTweet(@RequestBody CredentialsDto credentialsDto, @PathVariable Long id)
     {
-        return tweetService.deleteTweet(id);
+        return tweetService.deleteTweet(credentialsDto, id);
     }
 
     @PostMapping("/{id}/like")
@@ -70,7 +70,7 @@ public class TweetController {
     @GetMapping("/{id}/likes")
     public List<UserResponseDto> getLikes(@PathVariable Long id)
     {
-        return null;
+        return tweetService.getLikes(id);
     }
 
     @GetMapping("/{id}/context")
@@ -88,7 +88,7 @@ public class TweetController {
     @GetMapping("/{id}/reposts")
     public List<TweetResponseDto> getReposts(@PathVariable Long id)
     {
-        return null;
+        return tweetService.getReposts(id);
     }
 
     @GetMapping("/{id}/mentions")

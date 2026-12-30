@@ -50,8 +50,10 @@ public class TweetServiceImpl implements TweetService {
     private final TweetMapper tweetMapper;
     private final TweetRepository tweetRepository;
 
+    private final UserMapper userMapper;
     private final UserRepository userRepository;
 
+    private final HashtagRepository hashtagRepository;
 
     @Override
     public void likeTweet(CredentialsDto credentialsDto, Long id) {
@@ -188,9 +190,17 @@ public class TweetServiceImpl implements TweetService {
         }
     }
 
+    // get only active tweets
     private Tweet getTweetEntity(Long id)
     {
         return tweetRepository.findByIdAndDeletedFalse(id).orElseThrow(() -> new NotFoundException("No tweet found with this id " + id));
+    }
+
+    // get both active and deleted tweets
+    private Tweet getTweetEntityAnyStatus(Long id)
+    {
+        return tweetRepository.findById(id).orElseThrow(() -> new NotFoundException("No tweet found with this id " + id));
+
     }
 
     @Override
@@ -199,8 +209,25 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
-    public TweetResponseDto deleteTweet(Long id) {
-        Tweet deletedTweet = getTweetEntity(id);
+    public TweetResponseDto deleteTweet(CredentialsDto credentialsDto, Long id) {
+        Tweet deletedTweet = getTweetEntityAnyStatus(id);
+
+        if (deletedTweet.isDeleted())
+        {
+            throw new NotFoundException("This tweet is already deleted.");
+        }
+
+        User tweetAuthor = deletedTweet.getAuthor();
+
+        // check if user is authorized to delete tweet
+        credentialsValidator.validateCredentials(tweetAuthor, credentialsDto);
+
+        if (tweetAuthor.isDeleted()) {
+            throw new BadRequestException("The author of this tweet is deleted.");
+        }
+
+
+
         deletedTweet.setDeleted(true);
         tweetRepository.saveAndFlush(deletedTweet);
 
@@ -216,6 +243,12 @@ public class TweetServiceImpl implements TweetService {
 
     }
 
+    public List<UserResponseDto> getLikes(Long id) {
+        Tweet tweet = getTweetEntity(id);
+        return userMapper.entitiesToDtos(userRepository.findAllByLikedTweetsIdAndDeletedFalse(tweet.getId()));
+    }
+    
+    @Override
     public ContextDto getContext(Long id) {
         Tweet target = getTweetEntity(id);
 
@@ -277,6 +310,18 @@ public class TweetServiceImpl implements TweetService {
     }
 
     @Override
+    public List<TweetResponseDto> getReposts(Long id)
+    {
+        Tweet tweet = getTweetEntity(id);
+        if (tweet.isDeleted()) {
+            throw new NotFoundException("No such active tweet exists");
+        }
+
+        return tweetMapper.entitiesToResponseDtos(tweetRepository.findAllByRepostOfAndDeletedFalseAndAuthorDeletedFalseOrderByPostedDesc(tweet));
+    }
+
+
+    
     public List<TweetResponseDto> getReplies(Long id) {
         Tweet tweet = getTweetEntity(id);
         return tweetMapper.entitiesToResponseDtos(
