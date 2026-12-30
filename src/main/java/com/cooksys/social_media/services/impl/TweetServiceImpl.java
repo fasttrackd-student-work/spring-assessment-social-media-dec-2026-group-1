@@ -194,5 +194,18 @@ public class TweetServiceImpl implements TweetService {
 
         return userMapper.entitiesToDtos(activeUsers);
     }
+
+    @Override
+    public List<TweetResponseDto> getReposts(Long id)
+    {
+        Tweet tweet = getTweetEntity(id);
+        if (tweet.isDeleted()) {
+            throw new NotFoundException("No such active tweet exists");
+        }
+
+        return tweetMapper.entitiesToResponseDtos(tweetRepository.findAllByRepostOf(tweet));
+    }
+
+
     
 }
