@@ -47,8 +47,10 @@ public class TweetServiceImpl implements TweetService {
     private final TweetMapper tweetMapper;
     private final TweetRepository tweetRepository;
 
+    private final UserMapper userMapper;
     private final UserRepository userRepository;
 
+    private final HashtagRepository hashtagRepository;
 
     @Override
     public void likeTweet(CredentialsDto credentialsDto, Long id) {
@@ -65,9 +67,6 @@ public class TweetServiceImpl implements TweetService {
         user.getLikedTweets().add(tweet); // likedTweets is a set, so like is only stored one time
         userRepository.saveAndFlush(user);
     }
-
-    private final HashtagRepository hashtagRepository;
-    private final UserMapper userMapper;
 
     @Override
     public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto) {
@@ -203,6 +202,12 @@ public class TweetServiceImpl implements TweetService {
         return tweetMapper.entityToResponseDto(deletedTweet);
     }
 
+    @Override
+    public List<UserResponseDto> getLikes(Long id) {
+        Tweet tweet = getTweetEntity(id);
+        return userMapper.entitiesToDtos(userRepository.findAllByLikedTweetsIdAndDeletedFalse(tweet.getId()));
+    }
+    
     @Override
     public ContextDto getContext(Long id) {
         Tweet target = getTweetEntity(id);

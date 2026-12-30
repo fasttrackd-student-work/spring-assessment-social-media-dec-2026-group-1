@@ -70,7 +70,7 @@ public class TweetController {
     @GetMapping("/{id}/likes")
     public List<UserResponseDto> getLikes(@PathVariable Long id)
     {
-        return null;
+        return tweetService.getLikes(id);
     }
 
     @GetMapping("/{id}/context")
