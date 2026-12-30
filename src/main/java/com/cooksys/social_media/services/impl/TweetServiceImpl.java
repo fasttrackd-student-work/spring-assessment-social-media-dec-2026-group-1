@@ -53,6 +53,7 @@ public class TweetServiceImpl implements TweetService {
     private final UserMapper userMapper;
     private final UserRepository userRepository;
 
+    private final HashtagMapper hashtagMapper;
     private final HashtagRepository hashtagRepository;
 
     @Override
@@ -70,10 +71,6 @@ public class TweetServiceImpl implements TweetService {
         user.getLikedTweets().add(tweet); // likedTweets is a set, so like is only stored one time
         userRepository.saveAndFlush(user);
     }
-
-    private final HashtagRepository hashtagRepository;
-    private final HashtagMapper hashtagMapper;
-    private final UserMapper userMapper;
 
     @Override
     public TweetResponseDto createTweet(TweetRequestDto tweetRequestDto) {
